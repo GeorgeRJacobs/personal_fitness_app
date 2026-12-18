@@ -7,10 +7,9 @@
 
   <!-- iOS Web App / Add to Home Screen Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PulseTrack" />
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta id="themeColorMeta" name="theme-color" content="#f2f2f7" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -53,10 +52,13 @@
     }
     /* Safe area insets for iPhone notch and home indicator */
     .safe-top {
-      padding-top: env(safe-area-inset-top, 12px);
+      padding-top: max(env(safe-area-inset-top, 12px), 12px);
     }
     .safe-bottom {
       padding-bottom: max(env(safe-area-inset-bottom, 12px), 12px);
+    }
+    .main-top-offset {
+      padding-top: calc(max(env(safe-area-inset-top, 12px), 12px) + 138px);
     }
     .tab-bar-blur {
       backdrop-filter: saturate(180%) blur(20px);
@@ -78,57 +80,59 @@
   <!-- Main App Shell -->
   <div class="max-w-md mx-auto min-h-screen flex flex-col relative">
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 safe-top bg-ios-bg dark:bg-ios-darkBg border-b border-black/5 dark:border-white/10">
-      <div class="px-4 py-3 flex items-center justify-between">
-        <div>
-          <h1 id="headerTitle" class="text-2xl font-bold tracking-tight leading-none">Calories</h1>
-          <p id="headerSubtitle" class="text-xs font-medium text-ios-gray mt-1">Daily Nutrition</p>
+    <!-- Fixed Header -->
+    <header class="fixed top-0 left-0 right-0 z-30 safe-top bg-ios-bg dark:bg-ios-darkBg border-b border-black/5 dark:border-white/10">
+      <div class="max-w-md mx-auto">
+        <div class="px-4 py-3 flex items-center justify-between">
+          <div>
+            <h1 id="headerTitle" class="text-2xl font-bold tracking-tight leading-none">Calories</h1>
+            <p id="headerSubtitle" class="text-xs font-medium text-ios-gray mt-1">Daily Nutrition</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- Light/Dark Theme Toggle -->
+            <button id="themeToggle" type="button" aria-label="Toggle Theme" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
+              <svg id="sunIcon" class="w-5 h-5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+              </svg>
+              <svg id="moonIcon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
+              </svg>
+            </button>
+            <!-- Settings Button -->
+            <button id="openSettingsBtn" type="button" aria-label="Settings & Data" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
+              <svg class="w-5 h-5 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <!-- Light/Dark Theme Toggle -->
-          <button id="themeToggle" type="button" aria-label="Toggle Theme" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
-            <svg id="sunIcon" class="w-5 h-5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
-            </svg>
-            <svg id="moonIcon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
-            </svg>
-          </button>
-          <!-- Settings Button -->
-          <button id="openSettingsBtn" type="button" aria-label="Settings & Data" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
-            <svg class="w-5 h-5 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
-        </div>
-      </div>
 
-      <!-- Shared Date Switcher -->
-      <div class="px-4 pb-3">
-        <div class="flex items-center justify-between bg-white dark:bg-ios-darkCard rounded-2xl p-1.5 shadow-sm border border-black/5 dark:border-white/10">
-          <button id="prevDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 active:scale-95 transition" aria-label="Previous Day">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-            </svg>
-          </button>
-          <button id="todayBtn" type="button" class="flex-1 py-1.5 px-3 rounded-xl text-center active:bg-gray-100 dark:active:bg-white/10 transition">
-            <span id="dateLabel" class="text-sm font-semibold">Today</span>
-            <span id="dateSubLabel" class="block text-[11px] text-ios-gray leading-tight"></span>
-          </button>
-          <button id="nextDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 active:scale-95 transition" aria-label="Next Day">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-            </svg>
-          </button>
+        <!-- Shared Date Switcher -->
+        <div class="px-4 pb-3">
+          <div class="flex items-center justify-between bg-white dark:bg-ios-darkCard rounded-2xl p-1.5 shadow-sm border border-black/5 dark:border-white/10">
+            <button id="prevDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center active:bg-gray-100 dark:active:bg-white/10 active:scale-95 transition" aria-label="Previous Day">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+            <button id="todayBtn" type="button" class="flex-1 py-1.5 px-3 rounded-xl text-center active:bg-gray-100 dark:active:bg-white/10 transition">
+              <span id="dateLabel" class="text-sm font-semibold">Today</span>
+              <span id="dateSubLabel" class="block text-[11px] text-ios-gray leading-tight"></span>
+            </button>
+            <button id="nextDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center active:bg-gray-100 dark:active:bg-white/10 active:scale-95 transition" aria-label="Next Day">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </header>
 
     <!-- Scrollable Content Area -->
-    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+    <main class="flex-1 px-4 main-top-offset pb-28 space-y-4">
 
       <!-- ==================== CALORIES VIEW ==================== -->
       <section id="caloriesView" class="space-y-4">
@@ -512,18 +516,22 @@
       }
 
       // Theme management
+      function syncThemeMeta(isDark) {
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', isDark ? '#000000' : '#f2f2f7');
+      }
+
       function initTheme() {
         const saved = localStorage.getItem(THEME_KEY);
-        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
+        const isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        syncThemeMeta(isDark);
       }
 
       function toggleTheme() {
         const isDark = document.documentElement.classList.toggle('dark');
         localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        syncThemeMeta(isDark);
         if (activeTab === 'weight') renderWeightChart();
       }
 
