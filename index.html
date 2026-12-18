@@ -386,8 +386,8 @@
 
   <!-- Settings / Data Modal -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md bg-ios-bg dark:bg-ios-darkBg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 overflow-hidden safe-bottom">
-      <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-ios-darkCard border-b border-black/5 dark:border-white/10">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-ios-bg dark:bg-ios-darkBg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-ios-darkCard border-b border-black/5 dark:border-white/10 shrink-0">
         <h3 class="text-lg font-bold">Settings & Data</h3>
         <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full bg-ios-bg dark:bg-white/10 flex items-center justify-center text-ios-gray active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -396,7 +396,7 @@
         </button>
       </div>
 
-      <div class="p-4 space-y-4">
+      <div class="p-4 space-y-4 overflow-y-auto">
         <!-- Calorie Target Setting -->
         <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 space-y-2.5 border border-black/5 dark:border-white/10">
           <label for="targetInput" class="block text-sm font-semibold">Daily Calorie Target</label>
@@ -420,6 +420,30 @@
               Save
             </button>
           </div>
+        </div>
+
+        <!-- GitHub Gist Sync -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 space-y-3 border border-black/5 dark:border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">GitHub Gist Sync</span>
+            <label class="flex items-center gap-2 text-xs font-medium text-ios-gray cursor-pointer">
+              <input id="gistAutoSyncToggle" type="checkbox" class="rounded accent-[#007aff] w-4 h-4" />
+              <span>Auto-sync</span>
+            </label>
+          </div>
+          <div class="space-y-2">
+            <input id="gistTokenInput" type="password" autocomplete="off" placeholder="GitHub Token (gist scope)" class="w-full h-10 px-3 rounded-xl bg-ios-bg dark:bg-black/40 text-xs font-medium placeholder:text-ios-gray focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            <input id="gistIdInput" type="text" autocomplete="off" placeholder="Gist ID (blank = auto-create private Gist)" class="w-full h-10 px-3 rounded-xl bg-ios-bg dark:bg-black/40 text-xs font-medium placeholder:text-ios-gray focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="gistPushBtn" type="button" class="h-10 rounded-xl bg-ios-blue text-white font-semibold text-xs active:scale-95 transition">
+              Sync Now (Push)
+            </button>
+            <button id="gistPullBtn" type="button" class="h-10 rounded-xl bg-ios-bg dark:bg-white/10 text-gray-800 dark:text-gray-100 font-semibold text-xs active:scale-95 transition">
+              Restore (Pull)
+            </button>
+          </div>
+          <p id="gistStatusText" class="text-[11px] text-ios-gray">Not synced yet</p>
         </div>
 
         <!-- Backup & Restore -->
@@ -474,6 +498,8 @@
 
       const STORAGE_KEY = 'pulsetrack_v1_data';
       const THEME_KEY = 'pulsetrack_v1_theme';
+      const GIST_KEY = 'pulsetrack_v1_gist';
+      const GIST_FILENAME = 'pulsetrack-backup.json';
 
       // Default application state
       let state = {
@@ -490,6 +516,8 @@
       let selectedDate = getTodayStr();
       let confirmCallback = null;
       let toastTimer = null;
+      let gistSyncTimer = null;
+      let gistConfig = { token: '', gistId: '', autoSync: false, lastSyncedAt: null };
 
       // Utility: Format local Date to YYYY-MM-DD
       function toDateStr(d) {
@@ -553,10 +581,155 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          scheduleGistSync();
         } catch (err) {
           console.error('Failed to save data to localStorage:', err);
           showToast('Storage error: could not save');
         }
+      }
+
+      // GitHub Gist Sync
+      function loadGistConfig() {
+        try {
+          const raw = localStorage.getItem(GIST_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              gistConfig.token = typeof parsed.token === 'string' ? parsed.token : '';
+              gistConfig.gistId = typeof parsed.gistId === 'string' ? parsed.gistId : '';
+              gistConfig.autoSync = Boolean(parsed.autoSync);
+              gistConfig.lastSyncedAt = parsed.lastSyncedAt || null;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load Gist config:', err);
+        }
+      }
+
+      function saveGistConfig() {
+        try {
+          localStorage.setItem(GIST_KEY, JSON.stringify(gistConfig));
+        } catch (err) {
+          console.error('Failed to save Gist config:', err);
+        }
+      }
+
+      function renderGistStatus() {
+        const el = document.getElementById('gistStatusText');
+        if (!el) return;
+        if (gistConfig.lastSyncedAt) {
+          const d = new Date(gistConfig.lastSyncedAt);
+          el.textContent = `Last synced: ${d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
+        } else {
+          el.textContent = gistConfig.token ? 'Ready to sync' : 'Not synced yet';
+        }
+      }
+
+      function applyImportedState(parsed) {
+        state.calorieTarget = Number(parsed.calorieTarget) > 0 ? Number(parsed.calorieTarget) : 2350;
+        state.weightTarget = Number(parsed.weightTarget) > 0 ? Math.round(Number(parsed.weightTarget) * 10) / 10 : null;
+        state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
+        state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
+        state.streaks = Array.isArray(parsed.streaks) ? parsed.streaks : [];
+        syncAutoStreaks();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      }
+
+      async function pushToGist(silent = false) {
+        const token = gistConfig.token.trim();
+        if (!token) {
+          if (!silent) showToast('Enter a GitHub token first');
+          return false;
+        }
+        const gistId = gistConfig.gistId.trim();
+        const url = gistId
+          ? `https://api.github.com/gists/${encodeURIComponent(gistId)}`
+          : 'https://api.github.com/gists';
+        const method = gistId ? 'PATCH' : 'POST';
+        const body = {
+          description: 'PulseTrack Fitness Backup',
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        };
+        if (!gistId) body.public = false;
+
+        try {
+          const res = await fetch(url, {
+            method,
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && data.id) {
+            gistConfig.gistId = data.id;
+            const idInput = document.getElementById('gistIdInput');
+            if (idInput) idInput.value = data.id;
+          }
+          gistConfig.lastSyncedAt = new Date().toISOString();
+          saveGistConfig();
+          renderGistStatus();
+          if (!silent) showToast(gistId ? 'Synced to GitHub Gist' : 'Created private Gist & synced');
+          return true;
+        } catch (err) {
+          console.error('Gist push failed:', err);
+          if (!silent) showToast('Gist sync failed: check token or Gist ID');
+          return false;
+        }
+      }
+
+      async function pullFromGist() {
+        const token = gistConfig.token.trim();
+        const gistId = gistConfig.gistId.trim();
+        if (!token || !gistId) {
+          showToast('Enter both GitHub token and Gist ID');
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${token}`
+            }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const file = data.files && (data.files[GIST_FILENAME] || Object.values(data.files)[0]);
+          if (!file || !file.content) throw new Error('Backup file not found in Gist');
+          const parsed = JSON.parse(file.content);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid backup format');
+
+          openConfirm(
+            'Restore from Gist?',
+            'This will replace your current device data with the backup from GitHub Gist.',
+            () => {
+              applyImportedState(parsed);
+              gistConfig.lastSyncedAt = new Date().toISOString();
+              saveGistConfig();
+              renderGistStatus();
+              document.getElementById('targetInput').value = state.calorieTarget;
+              document.getElementById('weightTargetInput').value = state.weightTarget !== null ? state.weightTarget : '';
+              showToast('Restored from GitHub Gist');
+            }
+          );
+        } catch (err) {
+          console.error('Gist pull failed:', err);
+          showToast('Restore failed: check token or Gist ID');
+        }
+      }
+
+      function scheduleGistSync() {
+        if (!gistConfig.autoSync || !gistConfig.token.trim()) return;
+        clearTimeout(gistSyncTimer);
+        gistSyncTimer = setTimeout(() => {
+          pushToGist(true);
+        }, 2500);
       }
 
       // Theme management
@@ -1330,6 +1503,10 @@
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         document.getElementById('targetInput').value = state.calorieTarget;
         document.getElementById('weightTargetInput').value = state.weightTarget !== null ? state.weightTarget : '';
+        document.getElementById('gistTokenInput').value = gistConfig.token;
+        document.getElementById('gistIdInput').value = gistConfig.gistId;
+        document.getElementById('gistAutoSyncToggle').checked = gistConfig.autoSync;
+        renderGistStatus();
         settingsModal.classList.remove('hidden');
         settingsModal.classList.add('flex');
       });
@@ -1374,6 +1551,31 @@
         saveState();
         renderWeight();
         showToast('Goal weight cleared');
+      });
+
+      function syncGistInputsToConfig() {
+        gistConfig.token = document.getElementById('gistTokenInput').value.trim();
+        gistConfig.gistId = document.getElementById('gistIdInput').value.trim();
+        gistConfig.autoSync = document.getElementById('gistAutoSyncToggle').checked;
+        saveGistConfig();
+        renderGistStatus();
+      }
+
+      document.getElementById('gistTokenInput').addEventListener('change', syncGistInputsToConfig);
+      document.getElementById('gistIdInput').addEventListener('change', syncGistInputsToConfig);
+      document.getElementById('gistAutoSyncToggle').addEventListener('change', () => {
+        syncGistInputsToConfig();
+        if (gistConfig.autoSync && gistConfig.token) {
+          pushToGist(true);
+        }
+      });
+      document.getElementById('gistPushBtn').addEventListener('click', () => {
+        syncGistInputsToConfig();
+        pushToGist(false);
+      });
+      document.getElementById('gistPullBtn').addEventListener('click', () => {
+        syncGistInputsToConfig();
+        pullFromGist();
       });
 
       // Export JSON
@@ -1448,6 +1650,7 @@
 
       // Initialize
       initTheme();
+      loadGistConfig();
       loadState();
       renderAll();
 

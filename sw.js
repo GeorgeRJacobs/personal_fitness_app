@@ -25,6 +25,7 @@ self.addEventListener('activate', (event) => {
 // Stale-while-revalidate: serve instantly from cache, refresh in background
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).hostname === 'api.github.com') return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
