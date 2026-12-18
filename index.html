@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PulseTrack</title>
+
+  <!-- iOS Web App / Add to Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PulseTrack" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              bg: '#f2f2f7',
+              card: '#ffffff',
+              darkBg: '#000000',
+              darkCard: '#1c1c1e',
+              blue: '#007aff',
+              green: '#34c759',
+              orange: '#ff9500',
+              red: '#ff3b30',
+              gray: '#8e8e93',
+              sep: '#c6c6c8',
+              darkSep: '#38383a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Native iOS feel enhancements */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      overscroll-behavior-y: none;
+      font-feature-settings: "tnum" 1;
+    }
+    /* Safe area insets for iPhone notch and home indicator */
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 12px);
+    }
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom, 12px), 12px);
+    }
+    .tab-bar-blur {
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-ios-bg text-gray-900 dark:bg-ios-darkBg dark:text-gray-100 antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Main App Shell -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col relative">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 safe-top bg-ios-bg/85 dark:bg-ios-darkBg/85 tab-bar-blur border-b border-black/5 dark:border-white/10">
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div>
+          <h1 id="headerTitle" class="text-2xl font-bold tracking-tight leading-none">Calories</h1>
+          <p id="headerSubtitle" class="text-xs font-medium text-ios-gray mt-1">Daily Nutrition</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Light/Dark Theme Toggle -->
+          <button id="themeToggle" type="button" aria-label="Toggle Theme" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
+            <svg id="sunIcon" class="w-5 h-5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg id="moonIcon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
+            </svg>
+          </button>
+          <!-- Settings Button -->
+          <button id="openSettingsBtn" type="button" aria-label="Settings & Data" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shared Date Switcher -->
+      <div class="px-4 pb-3">
+        <div class="flex items-center justify-between bg-white dark:bg-ios-darkCard rounded-2xl p-1.5 shadow-sm border border-black/5 dark:border-white/10">
+          <button id="prevDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 active:scale-95 transition" aria-label="Previous Day">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button id="todayBtn" type="button" class="flex-1 py-1.5 px-3 rounded-xl text-center active:bg-gray-100 dark:active:bg-white/10 transition">
+            <span id="dateLabel" class="text-sm font-semibold">Today</span>
+            <span id="dateSubLabel" class="block text-[11px] text-ios-gray leading-tight"></span>
+          </button>
+          <button id="nextDayBtn" type="button" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 active:scale-95 transition" aria-label="Next Day">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Area -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- ==================== CALORIES VIEW ==================== -->
+      <section id="caloriesView" class="space-y-4">
+        <!-- Summary Card -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-sm border border-black/5 dark:border-white/10">
+          <div class="flex items-end justify-between mb-3">
+            <div>
+              <p id="calStatusLabel" class="text-xs font-semibold uppercase tracking-wider text-ios-gray">Remaining</p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="calRemaining" class="text-4xl font-bold tracking-tight tabular-nums">2,350</span>
+                <span class="text-sm font-medium text-ios-gray">kcal</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-ios-gray font-medium">Eaten / Target</p>
+              <p class="text-sm font-semibold tabular-nums mt-0.5">
+                <span id="calEaten">0</span> <span class="text-ios-gray font-normal">/</span> <span id="calTargetDisplay">2,350</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3.5 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
+            <div id="calProgressBar" class="h-full bg-ios-blue rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+          </div>
+
+          <div class="flex justify-between items-center mt-2.5 text-xs text-ios-gray font-medium">
+            <span id="calPercent">0% of goal</span>
+            <span id="calEntryCount">0 entries</span>
+          </div>
+        </div>
+
+        <!-- Quick Add Form -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
+          <form id="calorieForm" class="space-y-3">
+            <div class="grid grid-cols-12 gap-2.5">
+              <div class="col-span-7">
+                <label for="mealName" class="sr-only">Meal or item name (optional)</label>
+                <input id="mealName" type="text" placeholder="Item / Meal (optional)" class="w-full h-12 px-3.5 rounded-2xl bg-ios-bg dark:bg-black/40 border border-transparent focus:border-ios-blue focus:outline-none text-sm font-medium placeholder:text-ios-gray" />
+              </div>
+              <div class="col-span-5">
+                <label for="mealCalories" class="sr-only">Calories</label>
+                <input id="mealCalories" type="number" inputmode="numeric" min="1" step="1" placeholder="kcal" required class="w-full h-12 px-3.5 rounded-2xl bg-ios-bg dark:bg-black/40 border border-transparent focus:border-ios-blue focus:outline-none text-sm font-semibold tabular-nums placeholder:text-ios-gray" />
+              </div>
+            </div>
+            <button type="submit" class="w-full h-12 rounded-2xl bg-ios-blue text-white font-semibold text-base shadow-sm active:scale-[0.98] transition">
+              Save Calories
+            </button>
+          </form>
+
+          <!-- Preset Quick-Add Buttons -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" data-preset="100" class="preset-btn h-11 rounded-2xl bg-ios-bg dark:bg-white/10 font-semibold text-sm text-gray-800 dark:text-gray-100 active:scale-95 transition">
+              +100 kcal
+            </button>
+            <button type="button" data-preset="250" class="preset-btn h-11 rounded-2xl bg-ios-bg dark:bg-white/10 font-semibold text-sm text-gray-800 dark:text-gray-100 active:scale-95 transition">
+              +250 kcal
+            </button>
+            <button type="button" data-preset="500" class="preset-btn h-11 rounded-2xl bg-ios-bg dark:bg-white/10 font-semibold text-sm text-gray-800 dark:text-gray-100 active:scale-95 transition">
+              +500 kcal
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's Entries List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-ios-gray">Logged Entries</h2>
+          </div>
+          <div id="calorieList" class="bg-white dark:bg-ios-darkCard rounded-3xl overflow-hidden shadow-sm border border-black/5 dark:border-white/10 divide-y divide-gray-100 dark:divide-white/10">
+            <!-- Entries injected dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WEIGHT VIEW ==================== -->
+      <section id="weightView" class="space-y-4 hidden">
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Latest</p>
+            <p id="statLatestWeight" class="text-xl font-bold tabular-nums mt-1">--</p>
+            <p class="text-[10px] text-ios-gray">lbs</p>
+          </div>
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">7-Day Avg</p>
+            <p id="statAvgWeight" class="text-xl font-bold tabular-nums text-ios-blue mt-1">--</p>
+            <p class="text-[10px] text-ios-gray">lbs</p>
+          </div>
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Total Δ</p>
+            <p id="statChangeWeight" class="text-xl font-bold tabular-nums mt-1">--</p>
+            <p class="text-[10px] text-ios-gray">from first</p>
+          </div>
+        </div>
+
+        <!-- Quick Weigh-In Card -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10">
+          <form id="weightForm" class="flex gap-2.5">
+            <div class="flex-1 relative">
+              <label for="weightInput" class="sr-only">Weight in lbs</label>
+              <input id="weightInput" type="number" inputmode="decimal" step="0.1" min="20" max="1000" placeholder="Enter weight (e.g. 175.4)" required class="w-full h-12 pl-4 pr-10 rounded-2xl bg-ios-bg dark:bg-black/40 border border-transparent focus:border-ios-blue focus:outline-none text-base font-semibold tabular-nums placeholder:text-ios-gray placeholder:font-normal" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-ios-gray">lbs</span>
+            </div>
+            <button type="submit" class="px-6 h-12 rounded-2xl bg-ios-blue text-white font-semibold text-sm shadow-sm active:scale-95 transition">
+              Log
+            </button>
+          </form>
+        </div>
+
+        <!-- Inline SVG Trend Chart -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold">Weight Trend</h2>
+            <div class="flex items-center gap-3 text-[11px] font-medium text-ios-gray">
+              <span class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-gray-400"></span> Daily
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="w-3 h-0.5 rounded-full bg-ios-blue"></span> 7-Day Avg
+              </span>
+            </div>
+          </div>
+          <div id="chartContainer" class="w-full h-48 flex items-center justify-center">
+            <!-- SVG injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Scrollable Weight History -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-ios-gray">Weigh-In History</h2>
+          </div>
+          <div id="weightList" class="bg-white dark:bg-ios-darkCard rounded-3xl overflow-hidden shadow-sm border border-black/5 dark:border-white/10 divide-y divide-gray-100 dark:divide-white/10 max-h-80 overflow-y-auto">
+            <!-- Weight rows injected dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Tab Bar (iOS Style) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 safe-bottom bg-white/85 dark:bg-ios-darkCard/85 tab-bar-blur border-t border-black/10 dark:border-white/10">
+      <div class="max-w-md mx-auto grid grid-cols-2 px-6 pt-2">
+        <button id="tabCalories" type="button" class="flex flex-col items-center gap-1 py-1 text-ios-blue active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"></path>
+          </svg>
+          <span class="text-[11px] font-semibold">Calories</span>
+        </button>
+        <button id="tabWeight" type="button" class="flex flex-col items-center gap-1 py-1 text-ios-gray active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7"></path>
+          </svg>
+          <span class="text-[11px] font-semibold">Weight</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Settings / Data Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md bg-ios-bg dark:bg-ios-darkBg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-ios-darkCard border-b border-black/5 dark:border-white/10">
+        <h3 class="text-lg font-bold">Settings & Data</h3>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full bg-ios-bg dark:bg-white/10 flex items-center justify-center text-ios-gray active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Calorie Target Setting -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 space-y-2.5 border border-black/5 dark:border-white/10">
+          <label for="targetInput" class="block text-sm font-semibold">Daily Calorie Target</label>
+          <div class="flex gap-2">
+            <input id="targetInput" type="number" inputmode="numeric" min="500" max="10000" step="10" class="flex-1 h-11 px-3.5 rounded-xl bg-ios-bg dark:bg-black/40 text-base font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            <button id="saveTargetBtn" type="button" class="px-5 h-11 rounded-xl bg-ios-blue text-white font-semibold text-sm active:scale-95 transition">
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-2xl overflow-hidden border border-black/5 dark:border-white/10 divide-y divide-gray-100 dark:divide-white/10">
+          <button id="exportBtn" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-semibold text-ios-blue active:bg-gray-50 dark:active:bg-white/5 transition">
+            <span>Export Data as JSON</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+            </svg>
+          </button>
+          <label class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-semibold text-ios-blue cursor-pointer active:bg-gray-50 dark:active:bg-white/5 transition">
+            <span>Import JSON Backup</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"></path>
+            </svg>
+            <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Clear Data -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-2xl overflow-hidden border border-black/5 dark:border-white/10">
+          <button id="clearDataBtn" type="button" class="w-full px-4 py-3.5 text-center text-sm font-semibold text-ios-red active:bg-red-50 dark:active:bg-red-950/30 transition">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (replaces native confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-6">
+    <div class="w-full max-w-xs bg-white dark:bg-ios-darkCard rounded-3xl shadow-2xl overflow-hidden text-center border border-black/10 dark:border-white/10">
+      <div class="p-5">
+        <h4 id="confirmTitle" class="text-base font-bold">Are you sure?</h4>
+        <p id="confirmMessage" class="text-xs text-ios-gray mt-1.5 leading-relaxed">This action cannot be undone.</p>
+      </div>
+      <div class="grid grid-cols-2 border-t border-gray-100 dark:border-white/10 divide-x divide-gray-100 dark:divide-white/10">
+        <button id="confirmCancelBtn" type="button" class="h-12 text-sm font-semibold text-ios-blue active:bg-gray-100 dark:active:bg-white/10 transition">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="h-12 text-sm font-bold text-ios-red active:bg-red-50 dark:active:bg-red-950/30 transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box (replaces native alert()) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="px-4 py-2.5 rounded-full bg-gray-900/90 dark:bg-white/90 text-white dark:text-gray-900 text-xs font-semibold shadow-lg whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pulsetrack_v1_data';
+      const THEME_KEY = 'pulsetrack_v1_theme';
+
+      // Default application state
+      let state = {
+        calorieTarget: 2350,
+        calories: {}, // { 'YYYY-MM-DD': [ { id, name, kcal, time } ] }
+        weights: {}   // { 'YYYY-MM-DD': number }
+      };
+
+      let activeTab = 'calories'; // 'calories' | 'weight'
+      let selectedDate = getTodayStr();
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // Utility: Format local Date to YYYY-MM-DD
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getTodayStr() {
+        return toDateStr(new Date());
+      }
+
+      function parseDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function shiftDate(str, deltaDays) {
+        const d = parseDateStr(str);
+        d.setDate(d.getDate() + deltaDays);
+        return toDateStr(d);
+      }
+
+      function formatDisplayDate(str) {
+        const today = getTodayStr();
+        const yesterday = shiftDate(today, -1);
+        const tomorrow = shiftDate(today, 1);
+        const d = parseDateStr(str);
+        const formatted = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        if (str === today) return { primary: 'Today', secondary: formatted };
+        if (str === yesterday) return { primary: 'Yesterday', secondary: formatted };
+        if (str === tomorrow) return { primary: 'Tomorrow', secondary: formatted };
+        return { primary: formatted, secondary: d.getFullYear().toString() };
+      }
+
+      function formatNumber(n) {
+        return Number(n).toLocaleString();
+      }
+
+      // Persistence
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed === 'object' && parsed !== null) {
+              state.calorieTarget = Number(parsed.calorieTarget) > 0 ? Number(parsed.calorieTarget) : 2350;
+              state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
+              state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load data from localStorage:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save data to localStorage:', err);
+          showToast('Storage error: could not save');
+        }
+      }
+
+      // Theme management
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        if (activeTab === 'weight') renderWeightChart();
+      }
+
+      // UI feedback: Toast & Confirm Modal
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        txt.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2000);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // Rendering: Header & Date
+      function renderHeader() {
+        const { primary, secondary } = formatDisplayDate(selectedDate);
+        document.getElementById('dateLabel').textContent = primary;
+        document.getElementById('dateSubLabel').textContent = secondary;
+        document.getElementById('headerTitle').textContent = activeTab === 'calories' ? 'Calories' : 'Weight';
+        document.getElementById('headerSubtitle').textContent = activeTab === 'calories' ? 'Daily Nutrition' : 'Trends & 7-Day Average';
+      }
+
+      // Rendering: Tabs
+      function switchTab(tab) {
+        activeTab = tab;
+        const calView = document.getElementById('caloriesView');
+        const wtView = document.getElementById('weightView');
+        const tabCal = document.getElementById('tabCalories');
+        const tabWt = document.getElementById('tabWeight');
+
+        if (tab === 'calories') {
+          calView.classList.remove('hidden');
+          wtView.classList.add('hidden');
+          tabCal.classList.add('text-ios-blue');
+          tabCal.classList.remove('text-ios-gray');
+          tabWt.classList.remove('text-ios-blue');
+          tabWt.classList.add('text-ios-gray');
+        } else {
+          calView.classList.add('hidden');
+          wtView.classList.remove('hidden');
+          tabWt.classList.add('text-ios-blue');
+          tabWt.classList.remove('text-ios-gray');
+          tabCal.classList.remove('text-ios-blue');
+          tabCal.classList.add('text-ios-gray');
+        }
+        renderAll();
+      }
+
+      // Rendering: Calories View
+      function renderCalories() {
+        const entries = state.calories[selectedDate] || [];
+        const eaten = entries.reduce((sum, item) => sum + Number(item.kcal || 0), 0);
+        const target = state.calorieTarget;
+        const diff = target - eaten;
+        const pct = Math.min(100, Math.round((eaten / target) * 100));
+
+        document.getElementById('calEaten').textContent = formatNumber(eaten);
+        document.getElementById('calTargetDisplay').textContent = formatNumber(target);
+        document.getElementById('calPercent').textContent = `${Math.round((eaten / target) * 100)}% of goal`;
+        document.getElementById('calEntryCount').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+
+        const statusLabel = document.getElementById('calStatusLabel');
+        const remEl = document.getElementById('calRemaining');
+        const bar = document.getElementById('calProgressBar');
+
+        if (diff >= 0) {
+          statusLabel.textContent = 'Remaining';
+          remEl.textContent = formatNumber(diff);
+          remEl.classList.remove('text-ios-red');
+          bar.classList.remove('bg-ios-red');
+          bar.classList.add(pct >= 90 ? 'bg-ios-green' : 'bg-ios-blue');
+          if (pct >= 90) bar.classList.remove('bg-ios-blue');
+          else bar.classList.remove('bg-ios-green');
+        } else {
+          statusLabel.textContent = 'Over Target';
+          remEl.textContent = `+${formatNumber(Math.abs(diff))}`;
+          remEl.classList.add('text-ios-red');
+          bar.classList.remove('bg-ios-blue', 'bg-ios-green');
+          bar.classList.add('bg-ios-red');
+        }
+        bar.style.width = `${pct}%`;
+
+        // Render list
+        const listEl = document.getElementById('calorieList');
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div class="p-8 text-center text-sm text-ios-gray">No calories logged for this day yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = entries
+          .slice()
+          .reverse()
+          .map((entry) => {
+            const safeName = escapeHtml(entry.name || 'Quick Add');
+            return `
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold truncate">${safeName}</p>
+                  <p class="text-[11px] text-ios-gray">${entry.time || ''}</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="text-sm font-bold tabular-nums">${formatNumber(entry.kcal)} kcal</span>
+                  <button type="button" data-del-cal="${entry.id}" aria-label="Delete entry" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-500/15 text-ios-red flex items-center justify-center active:scale-90 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Compute sorted weight entries with 7-day rolling average
+      function getWeightSeries() {
+        const dates = Object.keys(state.weights).sort();
+        const series = dates.map((date) => ({
+          date,
+          weight: Number(state.weights[date]),
+          avg7: null
+        }));
+
+        for (let i = 0; i < series.length; i++) {
+          const start = Math.max(0, i - 6);
+          const windowSlice = series.slice(start, i + 1);
+          const sum = windowSlice.reduce((s, p) => s + p.weight, 0);
+          series[i].avg7 = sum / windowSlice.length;
+        }
+        return series;
+      }
+
+      // Rendering: Weight View
+      function renderWeight() {
+        const series = getWeightSeries();
+        const latestEl = document.getElementById('statLatestWeight');
+        const avgEl = document.getElementById('statAvgWeight');
+        const changeEl = document.getElementById('statChangeWeight');
+
+        if (series.length === 0) {
+          latestEl.textContent = '--';
+          avgEl.textContent = '--';
+          changeEl.textContent = '--';
+          changeEl.classList.remove('text-ios-green', 'text-ios-orange');
+        } else {
+          const latest = series[series.length - 1];
+          const first = series[0];
+          const change = latest.weight - first.weight;
+
+          latestEl.textContent = latest.weight.toFixed(1);
+          avgEl.textContent = latest.avg7.toFixed(1);
+          const sign = change > 0 ? '+' : '';
+          changeEl.textContent = `${sign}${change.toFixed(1)}`;
+          changeEl.classList.remove('text-ios-green', 'text-ios-orange');
+          if (change < 0) changeEl.classList.add('text-ios-green');
+          else if (change > 0) changeEl.classList.add('text-ios-orange');
+        }
+
+        // Pre-fill input if selectedDate has a weight
+        const input = document.getElementById('weightInput');
+        if (state.weights[selectedDate] !== undefined) {
+          input.value = state.weights[selectedDate];
+        } else {
+          input.value = '';
+        }
+
+        renderWeightChart(series);
+
+        // Render history list (newest first)
+        const listEl = document.getElementById('weightList');
+        if (series.length === 0) {
+          listEl.innerHTML = `<div class="p-8 text-center text-sm text-ios-gray">No weigh-ins logged yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = series
+          .slice()
+          .reverse()
+          .map((item) => {
+            const { primary, secondary } = formatDisplayDate(item.date);
+            const label = primary === 'Today' || primary === 'Yesterday' ? `${primary} · ${secondary}` : item.date;
+            return `
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold">${label}</p>
+                  <p class="text-[11px] text-ios-gray">7-day avg: ${item.avg7.toFixed(1)} lbs</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-bold tabular-nums">${item.weight.toFixed(1)} lbs</span>
+                  <button type="button" data-del-wt="${item.date}" aria-label="Delete weigh-in" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-500/15 text-ios-red flex items-center justify-center active:scale-90 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Clean inline SVG line chart for daily weights + 7-day rolling average
+      function renderWeightChart(series) {
+        if (!series) series = getWeightSeries();
+        const container = document.getElementById('chartContainer');
+        if (series.length === 0) {
+          container.innerHTML = `<p class="text-xs text-ios-gray">Log at least 1 weigh-in to see your chart.</p>`;
+          return;
+        }
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        const textColor = isDark ? '#8e8e93' : '#6e6e73';
+        const dotColor = isDark ? '#a1a1aa' : '#6b7280';
+        const faintLine = isDark ? 'rgba(161,161,170,0.35)' : 'rgba(107,114,128,0.35)';
+        const accentColor = '#007aff';
+
+        const width = 340;
+        const height = 180;
+        const pad = { top: 14, right: 12, bottom: 26, left: 40 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const allVals = series.flatMap((d) => [d.weight, d.avg7]);
+        let minVal = Math.min(...allVals);
+        let maxVal = Math.max(...allVals);
+        if (minVal === maxVal) {
+          minVal -= 2;
+          maxVal += 2;
+        } else {
+          const margin = (maxVal - minVal) * 0.15;
+          minVal -= margin;
+          maxVal += margin;
+        }
+
+        const xFor = (i) => series.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (series.length - 1)) * plotW;
+        const yFor = (v) => pad.top + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
+
+        const dailyPath = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p.weight).toFixed(1)}`).join(' ');
+        const avgPath = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p.avg7).toFixed(1)}`).join(' ');
+
+        // Horizontal grid lines (3 ticks)
+        const ticks = [maxVal, (maxVal + minVal) / 2, minVal];
+        const gridLines = ticks.map((t) => {
+          const y = yFor(t).toFixed(1);
+          return `
+            <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="${gridColor}" stroke-width="1" />
+            <text x="${pad.left - 6}" y="${Number(y) + 3.5}" text-anchor="end" fill="${textColor}" font-size="10" font-family="inherit">${t.toFixed(1)}</text>
+          `;
+        }).join('');
+
+        // X-axis first and last date labels
+        const firstLbl = series[0].date.slice(5);
+        const lastLbl = series[series.length - 1].date.slice(5);
+        const xLabels = series.length === 1
+          ? `<text x="${xFor(0)}" y="${height - 6}" text-anchor="middle" fill="${textColor}" font-size="10">${firstLbl}</text>`
+          : `
+            <text x="${pad.left}" y="${height - 6}" text-anchor="start" fill="${textColor}" font-size="10">${firstLbl}</text>
+            <text x="${width - pad.right}" y="${height - 6}" text-anchor="end" fill="${textColor}" font-size="10">${lastLbl}</text>
+          `;
+
+        const dots = series.map((p, i) =>
+          `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.weight).toFixed(1)}" r="3" fill="${dotColor}" />`
+        ).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+            ${gridLines}
+            ${xLabels}
+            ${series.length > 1 ? `<path d="${dailyPath}" fill="none" stroke="${faintLine}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+            ${series.length > 1 ? `<path d="${avgPath}" fill="none" stroke="${accentColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+            ${dots}
+          </svg>
+        `;
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderCalories();
+        renderWeight();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[c]));
+      }
+
+      // Actions: Add Calorie Entry
+      function addCalories(name, kcal) {
+        const val = Math.round(Number(kcal));
+        if (!val || val <= 0) return;
+        if (!state.calories[selectedDate]) state.calories[selectedDate] = [];
+        const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        state.calories[selectedDate].push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: (name || '').trim() || 'Quick Add',
+          kcal: val,
+          time: timeStr
+        });
+        saveState();
+        renderCalories();
+        showToast(`Added +${formatNumber(val)} kcal`);
+      }
+
+      // Actions: Delete Calorie Entry
+      function deleteCalorieEntry(id) {
+        const arr = state.calories[selectedDate];
+        if (!arr) return;
+        state.calories[selectedDate] = arr.filter((e) => e.id !== id);
+        if (state.calories[selectedDate].length === 0) delete state.calories[selectedDate];
+        saveState();
+        renderCalories();
+      }
+
+      // Event Listeners
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      document.getElementById('tabCalories').addEventListener('click', () => switchTab('calories'));
+      document.getElementById('tabWeight').addEventListener('click', () => switchTab('weight'));
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        selectedDate = shiftDate(selectedDate, -1);
+        renderAll();
+      });
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        selectedDate = shiftDate(selectedDate, 1);
+        renderAll();
+      });
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        selectedDate = getTodayStr();
+        renderAll();
+      });
+
+      document.getElementById('calorieForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('mealName');
+        const calInput = document.getElementById('mealCalories');
+        addCalories(nameInput.value, calInput.value);
+        nameInput.value = '';
+        calInput.value = '';
+        calInput.blur();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          addCalories('Quick Add', btn.dataset.preset);
+        });
+      });
+
+      document.getElementById('calorieList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-cal]');
+        if (delBtn) deleteCalorieEntry(delBtn.dataset.delCal);
+      });
+
+      document.getElementById('weightForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('weightInput');
+        const val = parseFloat(input.value);
+        if (isNaN(val) || val < 20 || val > 1000) {
+          showToast('Enter a valid weight');
+          return;
+        }
+        state.weights[selectedDate] = Math.round(val * 10) / 10;
+        saveState();
+        renderWeight();
+        input.blur();
+        showToast(`Logged ${state.weights[selectedDate].toFixed(1)} lbs`);
+      });
+
+      document.getElementById('weightList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-wt]');
+        if (delBtn) {
+          const d = delBtn.dataset.delWt;
+          delete state.weights[d];
+          saveState();
+          renderWeight();
+          showToast('Weigh-in deleted');
+        }
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('targetInput').value = state.calorieTarget;
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) {
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('saveTargetBtn').addEventListener('click', () => {
+        const val = Math.round(Number(document.getElementById('targetInput').value));
+        if (!val || val < 500 || val > 10000) {
+          showToast('Enter a target between 500–10,000');
+          return;
+        }
+        state.calorieTarget = val;
+        saveState();
+        renderCalories();
+        showToast(`Target set to ${formatNumber(val)} kcal`);
+      });
+
+      // Export JSON
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pulsetrack-backup-${getTodayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup downloaded');
+        } catch (err) {
+          showToast('Export failed');
+        }
+      });
+
+      // Import JSON
+      document.getElementById('importInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid format');
+            state.calorieTarget = Number(parsed.calorieTarget) > 0 ? Number(parsed.calorieTarget) : 2350;
+            state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
+            state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
+            saveState();
+            renderAll();
+            document.getElementById('targetInput').value = state.calorieTarget;
+            showToast('Data imported successfully');
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Clear All Data
+      document.getElementById('clearDataBtn').addEventListener('click', () => {
+        openConfirm(
+          'Clear All Data?',
+          'This will permanently delete all logged calories and weigh-ins on this device.',
+          () => {
+            state = { calorieTarget: 2350, calories: {}, weights: {} };
+            saveState();
+            renderAll();
+            document.getElementById('targetInput').value = 2350;
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            showToast('All data cleared');
+          }
+        );
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirm();
+      });
+
+      // Initialize
+      initTheme();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
