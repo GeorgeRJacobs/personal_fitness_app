@@ -268,11 +268,67 @@
         </div>
       </section>
 
+      <!-- ==================== STREAKS VIEW ==================== -->
+      <section id="streaksView" class="space-y-4 hidden">
+        <!-- Summary Stats Grid -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Done</p>
+            <p id="statStreaksDone" class="text-xl font-bold tabular-nums text-ios-blue mt-1">0/0</p>
+            <p id="statStreaksDoneLabel" class="text-[10px] text-ios-gray">selected day</p>
+          </div>
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Active</p>
+            <p id="statStreaksActive" class="text-xl font-bold tabular-nums text-ios-orange mt-1">0</p>
+            <p class="text-[10px] text-ios-gray">streaks</p>
+          </div>
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">All-Time</p>
+            <p id="statStreaksBest" class="text-xl font-bold tabular-nums text-ios-green mt-1">0</p>
+            <p class="text-[10px] text-ios-gray">best days</p>
+          </div>
+        </div>
+
+        <!-- Create New Streak Goal -->
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
+          <form id="streakForm" class="space-y-3">
+            <div class="flex gap-2.5">
+              <label for="streakNameInput" class="sr-only">Goal name</label>
+              <input id="streakNameInput" type="text" maxlength="60" placeholder="New goal (e.g. 10k steps, Read 20m)" required class="flex-1 h-12 px-4 rounded-2xl bg-ios-bg dark:bg-black/40 border border-transparent focus:border-ios-blue focus:outline-none text-sm font-medium placeholder:text-ios-gray" />
+              <button type="submit" class="px-5 h-12 rounded-2xl bg-ios-blue text-white font-semibold text-sm shadow-sm active:scale-95 transition shrink-0">
+                Add
+              </button>
+            </div>
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-medium text-ios-gray">Accent Color</span>
+              <div id="streakColorPicker" class="flex items-center gap-2">
+                <button type="button" data-color="blue" aria-label="Blue" class="w-6 h-6 rounded-full bg-[#007aff] ring-2 ring-offset-2 ring-[#007aff] dark:ring-offset-ios-darkCard transition"></button>
+                <button type="button" data-color="green" aria-label="Green" class="w-6 h-6 rounded-full bg-[#34c759] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
+                <button type="button" data-color="orange" aria-label="Orange" class="w-6 h-6 rounded-full bg-[#ff9500] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
+                <button type="button" data-color="purple" aria-label="Purple" class="w-6 h-6 rounded-full bg-[#af52de] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
+                <button type="button" data-color="pink" aria-label="Pink" class="w-6 h-6 rounded-full bg-[#ff2d55] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
+                <button type="button" data-color="teal" aria-label="Teal" class="w-6 h-6 rounded-full bg-[#5ac8fa] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Streak Goals List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-ios-gray">Your Goals</h2>
+          </div>
+          <div id="streakList" class="space-y-3">
+            <!-- Streak cards injected dynamically -->
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- Bottom Tab Bar (iOS Style) -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 safe-bottom bg-white/85 dark:bg-ios-darkCard/85 tab-bar-blur border-t border-black/10 dark:border-white/10">
-      <div class="max-w-md mx-auto grid grid-cols-2 px-6 pt-2">
+      <div class="max-w-md mx-auto grid grid-cols-3 px-4 pt-2">
         <button id="tabCalories" type="button" class="flex flex-col items-center gap-1 py-1 text-ios-blue active:scale-95 transition">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
@@ -286,6 +342,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7"></path>
           </svg>
           <span class="text-[11px] font-semibold">Weight</span>
+        </button>
+        <button id="tabStreaks" type="button" class="flex flex-col items-center gap-1 py-1 text-ios-gray active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span class="text-[11px] font-semibold">Streaks</span>
         </button>
       </div>
     </nav>
@@ -373,10 +435,12 @@
       let state = {
         calorieTarget: 2350,
         calories: {}, // { 'YYYY-MM-DD': [ { id, name, kcal, time } ] }
-        weights: {}   // { 'YYYY-MM-DD': number }
+        weights: {},  // { 'YYYY-MM-DD': number }
+        streaks: []   // [ { id, name, color, createdAt, completedDates: { 'YYYY-MM-DD': true } } ]
       };
 
-      let activeTab = 'calories'; // 'calories' | 'weight'
+      let activeTab = 'calories'; // 'calories' | 'weight' | 'streaks'
+      let selectedStreakColor = 'blue';
       let selectedDate = getTodayStr();
       let confirmCallback = null;
       let toastTimer = null;
@@ -430,6 +494,7 @@
               state.calorieTarget = Number(parsed.calorieTarget) > 0 ? Number(parsed.calorieTarget) : 2350;
               state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
               state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
+              state.streaks = Array.isArray(parsed.streaks) ? parsed.streaks : [];
             }
           }
         } catch (err) {
@@ -492,38 +557,33 @@
         confirmCallback = null;
       }
 
+      const TAB_META = {
+        calories: { title: 'Calories', subtitle: 'Daily Nutrition', viewId: 'caloriesView', tabId: 'tabCalories' },
+        weight: { title: 'Weight', subtitle: 'Trends & 7-Day Average', viewId: 'weightView', tabId: 'tabWeight' },
+        streaks: { title: 'Streaks', subtitle: 'Daily Goal Habits', viewId: 'streaksView', tabId: 'tabStreaks' }
+      };
+
       // Rendering: Header & Date
       function renderHeader() {
         const { primary, secondary } = formatDisplayDate(selectedDate);
         document.getElementById('dateLabel').textContent = primary;
         document.getElementById('dateSubLabel').textContent = secondary;
-        document.getElementById('headerTitle').textContent = activeTab === 'calories' ? 'Calories' : 'Weight';
-        document.getElementById('headerSubtitle').textContent = activeTab === 'calories' ? 'Daily Nutrition' : 'Trends & 7-Day Average';
+        const meta = TAB_META[activeTab] || TAB_META.calories;
+        document.getElementById('headerTitle').textContent = meta.title;
+        document.getElementById('headerSubtitle').textContent = meta.subtitle;
       }
 
       // Rendering: Tabs
       function switchTab(tab) {
-        activeTab = tab;
-        const calView = document.getElementById('caloriesView');
-        const wtView = document.getElementById('weightView');
-        const tabCal = document.getElementById('tabCalories');
-        const tabWt = document.getElementById('tabWeight');
-
-        if (tab === 'calories') {
-          calView.classList.remove('hidden');
-          wtView.classList.add('hidden');
-          tabCal.classList.add('text-ios-blue');
-          tabCal.classList.remove('text-ios-gray');
-          tabWt.classList.remove('text-ios-blue');
-          tabWt.classList.add('text-ios-gray');
-        } else {
-          calView.classList.add('hidden');
-          wtView.classList.remove('hidden');
-          tabWt.classList.add('text-ios-blue');
-          tabWt.classList.remove('text-ios-gray');
-          tabCal.classList.remove('text-ios-blue');
-          tabCal.classList.add('text-ios-gray');
-        }
+        activeTab = TAB_META[tab] ? tab : 'calories';
+        Object.entries(TAB_META).forEach(([key, meta]) => {
+          const viewEl = document.getElementById(meta.viewId);
+          const tabEl = document.getElementById(meta.tabId);
+          const isActive = key === activeTab;
+          viewEl.classList.toggle('hidden', !isActive);
+          tabEl.classList.toggle('text-ios-blue', isActive);
+          tabEl.classList.toggle('text-ios-gray', !isActive);
+        });
         renderAll();
       }
 
@@ -755,10 +815,150 @@
         `;
       }
 
+      const STREAK_COLORS = {
+        blue: { bg: 'bg-[#007aff]', text: 'text-[#007aff]', soft: 'bg-[#007aff]/10', ring: 'ring-[#007aff]' },
+        green: { bg: 'bg-[#34c759]', text: 'text-[#34c759]', soft: 'bg-[#34c759]/10', ring: 'ring-[#34c759]' },
+        orange: { bg: 'bg-[#ff9500]', text: 'text-[#ff9500]', soft: 'bg-[#ff9500]/10', ring: 'ring-[#ff9500]' },
+        purple: { bg: 'bg-[#af52de]', text: 'text-[#af52de]', soft: 'bg-[#af52de]/10', ring: 'ring-[#af52de]' },
+        pink: { bg: 'bg-[#ff2d55]', text: 'text-[#ff2d55]', soft: 'bg-[#ff2d55]/10', ring: 'ring-[#ff2d55]' },
+        teal: { bg: 'bg-[#5ac8fa]', text: 'text-[#5ac8fa]', soft: 'bg-[#5ac8fa]/10', ring: 'ring-[#5ac8fa]' }
+      };
+
+      // Compute current streak (anchored at today/yesterday), best streak, and total completions
+      function getStreakStats(goal) {
+        const completed = goal.completedDates && typeof goal.completedDates === 'object' ? goal.completedDates : {};
+        const dates = Object.keys(completed).filter((d) => completed[d]).sort();
+        const total = dates.length;
+        if (total === 0) return { current: 0, best: 0, total: 0 };
+
+        // Best streak across all sorted dates
+        let best = 1;
+        let run = 1;
+        for (let i = 1; i < dates.length; i++) {
+          if (shiftDate(dates[i - 1], 1) === dates[i]) {
+            run += 1;
+            if (run > best) best = run;
+          } else {
+            run = 1;
+          }
+        }
+
+        // Current streak: count backwards from today, or from yesterday if today isn't logged yet
+        const today = getTodayStr();
+        const yesterday = shiftDate(today, -1);
+        let cursor = completed[today] ? today : (completed[yesterday] ? yesterday : null);
+        let current = 0;
+        while (cursor && completed[cursor]) {
+          current += 1;
+          cursor = shiftDate(cursor, -1);
+        }
+
+        return { current, best, total };
+      }
+
+      // Rendering: Streaks View
+      function renderStreaks() {
+        const goals = state.streaks;
+        let doneOnSelected = 0;
+        let activeCount = 0;
+        let overallBest = 0;
+
+        const enriched = goals.map((goal) => {
+          const stats = getStreakStats(goal);
+          const isDone = Boolean(goal.completedDates && goal.completedDates[selectedDate]);
+          if (isDone) doneOnSelected += 1;
+          if (stats.current > 0) activeCount += 1;
+          if (stats.best > overallBest) overallBest = stats.best;
+          return { goal, stats, isDone };
+        });
+
+        document.getElementById('statStreaksDone').textContent = `${doneOnSelected}/${goals.length}`;
+        const { primary } = formatDisplayDate(selectedDate);
+        document.getElementById('statStreaksDoneLabel').textContent = primary.toLowerCase();
+        document.getElementById('statStreaksActive').textContent = String(activeCount);
+        document.getElementById('statStreaksBest').textContent = String(overallBest);
+
+        const listEl = document.getElementById('streakList');
+        if (goals.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-8 text-center shadow-sm border border-black/5 dark:border-white/10">
+              <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">No streak goals yet</p>
+              <p class="text-xs text-ios-gray mt-1">Add any daily habit above to start tracking your streak.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Last 7 days ending on selectedDate
+        const last7 = Array.from({ length: 7 }, (_, idx) => shiftDate(selectedDate, idx - 6));
+
+        listEl.innerHTML = enriched.map(({ goal, stats, isDone }) => {
+          const palette = STREAK_COLORS[goal.color] || STREAK_COLORS.blue;
+          const safeName = escapeHtml(goal.name);
+          const streakLabel = stats.current === 1 ? '1 day' : `${stats.current} days`;
+
+          const dayPills = last7.map((dStr) => {
+            const checked = Boolean(goal.completedDates && goal.completedDates[dStr]);
+            const dayLetter = parseDateStr(dStr).toLocaleDateString(undefined, { weekday: 'narrow' });
+            const isSelectedDay = dStr === selectedDate;
+            const dotClass = checked
+              ? `${palette.bg} text-white`
+              : 'bg-ios-bg dark:bg-white/10 text-ios-gray';
+            const ringClass = isSelectedDay ? `ring-2 ${palette.ring} ring-offset-1 dark:ring-offset-ios-darkCard` : '';
+            return `
+              <button type="button" data-toggle-streak="${goal.id}" data-date="${dStr}" title="${dStr}" class="flex flex-col items-center gap-1 group">
+                <span class="w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center transition active:scale-90 ${dotClass} ${ringClass}">
+                  ${checked ? '✓' : dayLetter}
+                </span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${palette.bg}"></span>
+                    <h3 class="text-base font-bold truncate">${safeName}</h3>
+                  </div>
+                  <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${palette.soft} ${palette.text}">
+                      🔥 ${streakLabel}
+                    </span>
+                    <span class="text-[11px] font-medium text-ios-gray">Best: ${stats.best} · Total: ${stats.total}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-toggle-streak="${goal.id}" data-date="${selectedDate}" class="h-10 px-3.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition ${isDone ? `${palette.bg} text-white shadow-sm` : 'bg-ios-bg dark:bg-white/10 text-gray-800 dark:text-gray-100'}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>${isDone ? 'Done' : 'Check In'}</span>
+                  </button>
+                  <button type="button" data-del-streak="${goal.id}" aria-label="Delete goal" class="w-9 h-9 rounded-full bg-red-50 dark:bg-red-500/15 text-ios-red flex items-center justify-center active:scale-90 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-gray-100 dark:border-white/10 flex items-center justify-between">
+                <span class="text-[11px] font-medium text-ios-gray">7-day history</span>
+                <div class="flex items-center gap-1.5">
+                  ${dayPills}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAll() {
         renderHeader();
         renderCalories();
         renderWeight();
+        renderStreaks();
       }
 
       function escapeHtml(str) {
@@ -802,6 +1002,77 @@
       document.getElementById('themeToggle').addEventListener('click', toggleTheme);
       document.getElementById('tabCalories').addEventListener('click', () => switchTab('calories'));
       document.getElementById('tabWeight').addEventListener('click', () => switchTab('weight'));
+      document.getElementById('tabStreaks').addEventListener('click', () => switchTab('streaks'));
+
+      // Streaks: Color picker, add goal, toggle day, delete goal
+      document.getElementById('streakColorPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-color]');
+        if (!btn) return;
+        selectedStreakColor = btn.dataset.color;
+        document.querySelectorAll('#streakColorPicker [data-color]').forEach((el) => {
+          const c = el.dataset.color;
+          const palette = STREAK_COLORS[c] || STREAK_COLORS.blue;
+          el.classList.remove('ring-2', palette.ring);
+          if (c === selectedStreakColor) {
+            el.classList.add('ring-2', palette.ring);
+          }
+        });
+      });
+
+      document.getElementById('streakForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('streakNameInput');
+        const name = input.value.trim();
+        if (!name) return;
+        state.streaks.unshift({
+          id: `stk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name,
+          color: selectedStreakColor,
+          createdAt: getTodayStr(),
+          completedDates: {}
+        });
+        saveState();
+        renderStreaks();
+        input.value = '';
+        input.blur();
+        showToast('Streak goal added');
+      });
+
+      document.getElementById('streakList').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-streak]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleStreak;
+          const dateStr = toggleBtn.dataset.date || selectedDate;
+          const goal = state.streaks.find((g) => g.id === id);
+          if (!goal) return;
+          if (!goal.completedDates || typeof goal.completedDates !== 'object') goal.completedDates = {};
+          if (goal.completedDates[dateStr]) {
+            delete goal.completedDates[dateStr];
+          } else {
+            goal.completedDates[dateStr] = true;
+          }
+          saveState();
+          renderStreaks();
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-streak]');
+        if (delBtn) {
+          const id = delBtn.dataset.delStreak;
+          const goal = state.streaks.find((g) => g.id === id);
+          if (!goal) return;
+          openConfirm(
+            'Delete Goal?',
+            `Remove "${goal.name}" and all of its streak history?`,
+            () => {
+              state.streaks = state.streaks.filter((g) => g.id !== id);
+              saveState();
+              renderStreaks();
+              showToast('Goal deleted');
+            }
+          );
+        }
+      });
 
       document.getElementById('prevDayBtn').addEventListener('click', () => {
         selectedDate = shiftDate(selectedDate, -1);
@@ -923,6 +1194,7 @@
             state.calorieTarget = Number(parsed.calorieTarget) > 0 ? Number(parsed.calorieTarget) : 2350;
             state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
             state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
+            state.streaks = Array.isArray(parsed.streaks) ? parsed.streaks : [];
             saveState();
             renderAll();
             document.getElementById('targetInput').value = state.calorieTarget;
@@ -939,9 +1211,9 @@
       document.getElementById('clearDataBtn').addEventListener('click', () => {
         openConfirm(
           'Clear All Data?',
-          'This will permanently delete all logged calories and weigh-ins on this device.',
+          'This will permanently delete all logged calories, weigh-ins, and streaks on this device.',
           () => {
-            state = { calorieTarget: 2350, calories: {}, weights: {} };
+            state = { calorieTarget: 2350, calories: {}, weights: {}, streaks: [] };
             saveState();
             renderAll();
             document.getElementById('targetInput').value = 2350;
