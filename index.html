@@ -168,6 +168,17 @@
         <!-- Quick Add Form -->
         <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
           <form id="calorieForm" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-meal-tag="Breakfast" class="meal-tag-btn h-9 rounded-xl bg-ios-bg dark:bg-white/10 text-xs font-semibold text-gray-700 dark:text-gray-200 active:scale-95 transition">
+                Breakfast
+              </button>
+              <button type="button" data-meal-tag="Lunch" class="meal-tag-btn h-9 rounded-xl bg-ios-bg dark:bg-white/10 text-xs font-semibold text-gray-700 dark:text-gray-200 active:scale-95 transition">
+                Lunch
+              </button>
+              <button type="button" data-meal-tag="Dinner" class="meal-tag-btn h-9 rounded-xl bg-ios-bg dark:bg-white/10 text-xs font-semibold text-gray-700 dark:text-gray-200 active:scale-95 transition">
+                Dinner
+              </button>
+            </div>
             <div class="grid grid-cols-12 gap-2.5">
               <div class="col-span-7">
                 <label for="mealName" class="sr-only">Meal or item name (optional)</label>
@@ -296,6 +307,17 @@
         <!-- Create New Streak Goal -->
         <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
           <form id="streakForm" class="space-y-3">
+            <div id="streakAutoPicker" class="grid grid-cols-3 gap-2">
+              <button type="button" data-auto-type="manual" class="h-9 rounded-xl bg-ios-blue text-white text-xs font-semibold active:scale-95 transition">
+                Manual
+              </button>
+              <button type="button" data-auto-type="meals" class="h-9 rounded-xl bg-ios-bg dark:bg-white/10 text-gray-700 dark:text-gray-200 text-xs font-semibold active:scale-95 transition">
+                3 Meals (B/L/D)
+              </button>
+              <button type="button" data-auto-type="weight" class="h-9 rounded-xl bg-ios-bg dark:bg-white/10 text-gray-700 dark:text-gray-200 text-xs font-semibold active:scale-95 transition">
+                Weigh-In
+              </button>
+            </div>
             <div class="flex gap-2.5">
               <label for="streakNameInput" class="sr-only">Goal name</label>
               <input id="streakNameInput" type="text" maxlength="60" placeholder="New goal (e.g. 10k steps, Read 20m)" required class="flex-1 h-12 px-4 rounded-2xl bg-ios-bg dark:bg-black/40 border border-transparent focus:border-ios-blue focus:outline-none text-sm font-medium placeholder:text-ios-gray" />
@@ -445,6 +467,7 @@
 
       let activeTab = 'calories'; // 'calories' | 'weight' | 'streaks'
       let selectedStreakColor = 'blue';
+      let selectedStreakAutoType = 'manual'; // 'manual' | 'meals' | 'weight'
       let selectedDate = getTodayStr();
       let confirmCallback = null;
       let toastTimer = null;
@@ -499,6 +522,7 @@
               state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
               state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
               state.streaks = Array.isArray(parsed.streaks) ? parsed.streaks : [];
+              syncAutoStreaks();
             }
           }
         } catch (err) {
@@ -834,6 +858,47 @@
         teal: { bg: 'bg-[#5ac8fa]', text: 'text-[#5ac8fa]', soft: 'bg-[#5ac8fa]/10', ring: 'ring-[#5ac8fa]' }
       };
 
+      const STREAK_DEFAULT_NAMES = {
+        manual: '',
+        meals: 'Breakfast, Lunch & Dinner',
+        weight: 'Daily Weigh-In'
+      };
+
+      function getMealFlagsForDate(dateStr) {
+        const entries = state.calories[dateStr] || [];
+        let breakfast = false;
+        let lunch = false;
+        let dinner = false;
+        entries.forEach((entry) => {
+          const n = String(entry.name || '').toLowerCase();
+          if (n.includes('breakfast')) breakfast = true;
+          if (n.includes('lunch')) lunch = true;
+          if (n.includes('dinner')) dinner = true;
+        });
+        return { breakfast, lunch, dinner };
+      }
+
+      // Sync auto-tracked streak goals with logged calories (B/L/D) and weigh-ins
+      function syncAutoStreaks() {
+        if (!Array.isArray(state.streaks)) return;
+        state.streaks.forEach((goal) => {
+          if (goal.autoType === 'meals') {
+            const next = {};
+            Object.keys(state.calories).forEach((d) => {
+              const f = getMealFlagsForDate(d);
+              if (f.breakfast && f.lunch && f.dinner) next[d] = true;
+            });
+            goal.completedDates = next;
+          } else if (goal.autoType === 'weight') {
+            const next = {};
+            Object.keys(state.weights).forEach((d) => {
+              if (state.weights[d] !== undefined && state.weights[d] !== null) next[d] = true;
+            });
+            goal.completedDates = next;
+          }
+        });
+      }
+
       // Compute current streak (anchored at today/yesterday), best streak, and total completions
       function getStreakStats(goal) {
         const completed = goal.completedDates && typeof goal.completedDates === 'object' ? goal.completedDates : {};
@@ -906,6 +971,25 @@
           const palette = STREAK_COLORS[goal.color] || STREAK_COLORS.blue;
           const safeName = escapeHtml(goal.name);
           const streakLabel = stats.current === 1 ? '1 day' : `${stats.current} days`;
+          const isAuto = goal.autoType === 'meals' || goal.autoType === 'weight';
+          const autoBadge = goal.autoType === 'meals'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ios-bg dark:bg-white/10 text-ios-gray">Auto · Meals</span>'
+            : (goal.autoType === 'weight'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ios-bg dark:bg-white/10 text-ios-gray">Auto · Weight</span>'
+              : '');
+
+          let mealStatusRow = '';
+          if (goal.autoType === 'meals') {
+            const f = getMealFlagsForDate(selectedDate);
+            const mealChips = [
+              { label: 'B', ok: f.breakfast },
+              { label: 'L', ok: f.lunch },
+              { label: 'D', ok: f.dinner }
+            ].map((m) => `
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${m.ok ? `${palette.bg} text-white` : 'bg-ios-bg dark:bg-white/10 text-ios-gray'}">${m.label}</span>
+            `).join('');
+            mealStatusRow = `<div class="flex items-center gap-1">${mealChips}</div>`;
+          }
 
           const dayPills = last7.map((dStr) => {
             const checked = Boolean(goal.completedDates && goal.completedDates[dStr]);
@@ -936,6 +1020,8 @@
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${palette.soft} ${palette.text}">
                       🔥 ${streakLabel}
                     </span>
+                    ${autoBadge}
+                    ${mealStatusRow}
                     <span class="text-[11px] font-medium text-ios-gray">Best: ${stats.best} · Total: ${stats.total}</span>
                   </div>
                 </div>
@@ -944,7 +1030,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                     </svg>
-                    <span>${isDone ? 'Done' : 'Check In'}</span>
+                    <span>${isDone ? 'Done' : (isAuto ? 'Auto' : 'Check In')}</span>
                   </button>
                   <button type="button" data-del-streak="${goal.id}" aria-label="Delete goal" class="w-9 h-9 rounded-full bg-red-50 dark:bg-red-500/15 text-ios-red flex items-center justify-center active:scale-90 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -993,8 +1079,10 @@
           kcal: val,
           time: timeStr
         });
+        syncAutoStreaks();
         saveState();
         renderCalories();
+        renderStreaks();
         showToast(`Added +${formatNumber(val)} kcal`);
       }
 
@@ -1004,8 +1092,10 @@
         if (!arr) return;
         state.calories[selectedDate] = arr.filter((e) => e.id !== id);
         if (state.calories[selectedDate].length === 0) delete state.calories[selectedDate];
+        syncAutoStreaks();
         saveState();
         renderCalories();
+        renderStreaks();
       }
 
       // Event Listeners
@@ -1014,7 +1104,28 @@
       document.getElementById('tabWeight').addEventListener('click', () => switchTab('weight'));
       document.getElementById('tabStreaks').addEventListener('click', () => switchTab('streaks'));
 
-      // Streaks: Color picker, add goal, toggle day, delete goal
+      // Streaks: Auto-type picker, color picker, add goal, toggle day, delete goal
+      document.getElementById('streakAutoPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-auto-type]');
+        if (!btn) return;
+        const prevDefault = STREAK_DEFAULT_NAMES[selectedStreakAutoType];
+        selectedStreakAutoType = btn.dataset.autoType;
+        document.querySelectorAll('#streakAutoPicker [data-auto-type]').forEach((el) => {
+          const active = el.dataset.autoType === selectedStreakAutoType;
+          el.classList.toggle('bg-ios-blue', active);
+          el.classList.toggle('text-white', active);
+          el.classList.toggle('bg-ios-bg', !active);
+          el.classList.toggle('dark:bg-white/10', !active);
+          el.classList.toggle('text-gray-700', !active);
+          el.classList.toggle('dark:text-gray-200', !active);
+        });
+        const nameInput = document.getElementById('streakNameInput');
+        const cur = nameInput.value.trim();
+        if (!cur || cur === prevDefault) {
+          nameInput.value = STREAK_DEFAULT_NAMES[selectedStreakAutoType] || '';
+        }
+      });
+
       document.getElementById('streakColorPicker').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-color]');
         if (!btn) return;
@@ -1038,12 +1149,14 @@
           id: `stk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name,
           color: selectedStreakColor,
+          autoType: selectedStreakAutoType,
           createdAt: getTodayStr(),
           completedDates: {}
         });
+        syncAutoStreaks();
         saveState();
         renderStreaks();
-        input.value = '';
+        input.value = selectedStreakAutoType === 'manual' ? '' : (STREAK_DEFAULT_NAMES[selectedStreakAutoType] || '');
         input.blur();
         showToast('Streak goal added');
       });
@@ -1055,6 +1168,14 @@
           const dateStr = toggleBtn.dataset.date || selectedDate;
           const goal = state.streaks.find((g) => g.id === id);
           if (!goal) return;
+          if (goal.autoType === 'meals') {
+            showToast('Auto-tracked from Breakfast, Lunch & Dinner');
+            return;
+          }
+          if (goal.autoType === 'weight') {
+            showToast('Auto-tracked from Weight tab');
+            return;
+          }
           if (!goal.completedDates || typeof goal.completedDates !== 'object') goal.completedDates = {};
           if (goal.completedDates[dateStr]) {
             delete goal.completedDates[dateStr];
@@ -1097,6 +1218,21 @@
         renderAll();
       });
 
+      document.querySelectorAll('.meal-tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.mealTag;
+          const nameInput = document.getElementById('mealName');
+          const cur = nameInput.value.trim();
+          const isPlainTag = ['breakfast', 'lunch', 'dinner'].includes(cur.toLowerCase());
+          if (!cur || isPlainTag) {
+            nameInput.value = tag;
+          } else if (!cur.toLowerCase().includes(tag.toLowerCase())) {
+            nameInput.value = `${tag} - ${cur}`;
+          }
+          document.getElementById('mealCalories').focus();
+        });
+      });
+
       document.getElementById('calorieForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const nameInput = document.getElementById('mealName');
@@ -1127,8 +1263,10 @@
           return;
         }
         state.weights[selectedDate] = Math.round(val * 10) / 10;
+        syncAutoStreaks();
         saveState();
         renderWeight();
+        renderStreaks();
         input.blur();
         showToast(`Logged ${state.weights[selectedDate].toFixed(1)} lbs`);
       });
@@ -1138,8 +1276,10 @@
         if (delBtn) {
           const d = delBtn.dataset.delWt;
           delete state.weights[d];
+          syncAutoStreaks();
           saveState();
           renderWeight();
+          renderStreaks();
           showToast('Weigh-in deleted');
         }
       });
@@ -1205,6 +1345,7 @@
             state.calories = parsed.calories && typeof parsed.calories === 'object' ? parsed.calories : {};
             state.weights = parsed.weights && typeof parsed.weights === 'object' ? parsed.weights : {};
             state.streaks = Array.isArray(parsed.streaks) ? parsed.streaks : [];
+            syncAutoStreaks();
             saveState();
             renderAll();
             document.getElementById('targetInput').value = state.calorieTarget;
