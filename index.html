@@ -2,12 +2,12 @@
 <html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PulseTrack</title>
 
   <!-- iOS Web App / Add to Home Screen Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="statusBarMeta" name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PulseTrack" />
   <meta id="themeColorMeta" name="theme-color" content="#f2f2f7" />
 
@@ -50,15 +50,15 @@
       overscroll-behavior-y: none;
       font-feature-settings: "tnum" 1;
     }
-    /* Safe area insets for iPhone notch and home indicator */
+    /* Safe area insets for iPhone home indicator */
     .safe-top {
-      padding-top: max(env(safe-area-inset-top, 12px), 12px);
+      padding-top: 12px;
     }
     .safe-bottom {
       padding-bottom: max(env(safe-area-inset-bottom, 12px), 12px);
     }
     .main-top-offset {
-      padding-top: calc(max(env(safe-area-inset-top, 12px), 12px) + 138px);
+      padding-top: 150px;
     }
     .tab-bar-blur {
       backdrop-filter: saturate(180%) blur(20px);
@@ -519,6 +519,8 @@
       function syncThemeMeta(isDark) {
         const meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', isDark ? '#000000' : '#f2f2f7');
+        const statusMeta = document.getElementById('statusBarMeta');
+        if (statusMeta) statusMeta.setAttribute('content', isDark ? 'black' : 'default');
       }
 
       function initTheme() {
