@@ -309,7 +309,6 @@
               <span class="w-3 border-t-2 border-dashed border-ios-green"></span> <span id="weightGoalLegendVal">Goal</span>
             </span>
           </div>
-          </div>
           <div id="chartContainer" class="w-full h-48 flex items-center justify-center">
             <!-- SVG injected dynamically -->
           </div>
@@ -995,6 +994,9 @@
           tabEl.classList.toggle('text-ios-blue', isActive);
           tabEl.classList.toggle('text-ios-gray', !isActive);
         });
+        if (location.hash !== `#${activeTab}`) {
+          history.replaceState(null, '', `#${activeTab}`);
+        }
         renderAll();
       }
 
@@ -2221,7 +2223,12 @@
       initTheme();
       loadGistConfig();
       loadState();
-      renderAll();
+      const initialHashTab = location.hash.replace('#', '').toLowerCase();
+      if (TAB_META[initialHashTab]) {
+        switchTab(initialHashTab);
+      } else {
+        renderAll();
+      }
       if (gistConfig.autoPull && gistConfig.token && gistConfig.gistId) {
         pullFromGist(true);
       }
