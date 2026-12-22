@@ -112,6 +112,13 @@
             <p id="headerSubtitle" class="text-xs font-medium text-ios-gray mt-1">Daily Nutrition</p>
           </div>
           <div class="flex items-center gap-2">
+            <!-- Quick Gist Sync Button (visible when token is configured) -->
+            <button id="headerSyncBtn" type="button" aria-label="Sync with GitHub Gist" class="hidden w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 items-center justify-center active:scale-95 transition relative">
+              <svg class="w-4 h-4 text-ios-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              <span id="headerSyncDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-ios-green"></span>
+            </button>
             <!-- Light/Dark Theme Toggle -->
             <button id="themeToggle" type="button" aria-label="Toggle Theme" class="w-10 h-10 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-black/5 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
               <svg id="sunIcon" class="w-5 h-5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -252,7 +259,7 @@
           <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Latest</p>
             <p id="statLatestWeight" class="text-xl font-bold tabular-nums mt-1">--</p>
-            <p class="text-[10px] text-ios-gray">lbs</p>
+            <p id="statLatestWeightSub" class="text-[10px] text-ios-gray truncate">lbs</p>
           </div>
           <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">7-Day Avg</p>
@@ -262,7 +269,7 @@
           <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-3.5 shadow-sm border border-black/5 dark:border-white/10">
             <p class="text-[11px] font-semibold uppercase tracking-wide text-ios-gray">Total Δ</p>
             <p id="statChangeWeight" class="text-xl font-bold tabular-nums mt-1">--</p>
-            <p class="text-[10px] text-ios-gray">from first</p>
+            <p id="statChangeWeightSub" class="text-[10px] text-ios-gray truncate">from first</p>
           </div>
         </div>
 
@@ -281,20 +288,27 @@
         </div>
 
         <!-- Inline SVG Trend Chart -->
-        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10">
-          <div class="flex items-center justify-between mb-3">
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold">Weight Trend</h2>
-            <div class="flex items-center gap-3 text-[11px] font-medium text-ios-gray">
-              <span class="flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-gray-400"></span> Daily
-              </span>
-              <span class="flex items-center gap-1">
-                <span class="w-3 h-0.5 rounded-full bg-ios-blue"></span> 7-Day Avg
-              </span>
-              <span id="weightGoalLegend" class="hidden items-center gap-1">
-                <span class="w-3 border-t-2 border-dashed border-ios-green"></span> <span id="weightGoalLegendVal">Goal</span>
-              </span>
+            <div id="weightRangePicker" class="flex items-center gap-1 bg-ios-bg dark:bg-black/40 p-0.5 rounded-xl">
+              <button type="button" data-range="14" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-ios-gray transition">14D</button>
+              <button type="button" data-range="30" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-ios-gray transition">30D</button>
+              <button type="button" data-range="90" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-ios-gray transition">90D</button>
+              <button type="button" data-range="all" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-ios-darkCard text-gray-900 dark:text-white shadow-sm transition">All</button>
             </div>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-ios-gray">
+            <span class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-gray-400"></span> Daily
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-0.5 rounded-full bg-ios-blue"></span> 7-Day Avg
+            </span>
+            <span id="weightGoalLegend" class="hidden items-center gap-1">
+              <span class="w-3 border-t-2 border-dashed border-ios-green"></span> <span id="weightGoalLegendVal">Goal</span>
+            </span>
+          </div>
           </div>
           <div id="chartContainer" class="w-full h-48 flex items-center justify-center">
             <!-- SVG injected dynamically -->
@@ -365,8 +379,19 @@
                 Add
               </button>
             </div>
-            <div class="flex items-center justify-between px-1">
-              <span class="text-xs font-medium text-ios-gray">Accent Color</span>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-2">
+                <label for="streakFreqSelect" class="text-xs font-medium text-ios-gray">Target</label>
+                <select id="streakFreqSelect" class="h-8 px-2.5 rounded-xl bg-ios-bg dark:bg-black/40 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                  <option value="7">Daily</option>
+                  <option value="6">6x / week</option>
+                  <option value="5">5x / week</option>
+                  <option value="4">4x / week</option>
+                  <option value="3">3x / week</option>
+                  <option value="2">2x / week</option>
+                  <option value="1">1x / week</option>
+                </select>
+              </div>
               <div id="streakColorPicker" class="flex items-center gap-2">
                 <button type="button" data-color="blue" aria-label="Blue" class="w-6 h-6 rounded-full bg-[#007aff] ring-2 ring-offset-2 ring-[#007aff] dark:ring-offset-ios-darkCard transition"></button>
                 <button type="button" data-color="green" aria-label="Green" class="w-6 h-6 rounded-full bg-[#34c759] ring-offset-2 dark:ring-offset-ios-darkCard transition"></button>
@@ -460,12 +485,18 @@
 
         <!-- GitHub Gist Sync -->
         <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 space-y-3 border border-black/5 dark:border-white/10">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-semibold">GitHub Gist Sync</span>
-            <label class="flex items-center gap-2 text-xs font-medium text-ios-gray cursor-pointer">
-              <input id="gistAutoSyncToggle" type="checkbox" class="rounded accent-[#007aff] w-4 h-4" />
-              <span>Auto-sync</span>
-            </label>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-1.5 text-xs font-medium text-ios-gray cursor-pointer">
+                <input id="gistAutoSyncToggle" type="checkbox" class="rounded accent-[#007aff] w-4 h-4" />
+                <span>Auto-push</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-ios-gray cursor-pointer">
+                <input id="gistAutoPullToggle" type="checkbox" class="rounded accent-[#007aff] w-4 h-4" />
+                <span>Auto-pull</span>
+              </label>
+            </div>
           </div>
           <div class="space-y-2">
             <input id="gistTokenInput" type="password" autocomplete="off" placeholder="GitHub Token (gist scope)" class="w-full h-10 px-3 rounded-xl bg-ios-bg dark:bg-black/40 text-xs font-medium placeholder:text-ios-gray focus:outline-none focus:ring-2 focus:ring-ios-blue" />
@@ -549,6 +580,56 @@
     </div>
   </div>
 
+  <!-- Edit Streak Goal Modal -->
+  <div id="editStreakModal" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md bg-ios-bg dark:bg-ios-darkBg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-ios-darkCard border-b border-black/5 dark:border-white/10">
+        <h3 class="text-lg font-bold">Edit Goal</h3>
+        <button id="closeEditStreakBtn" type="button" class="w-8 h-8 rounded-full bg-ios-bg dark:bg-white/10 flex items-center justify-center text-ios-gray active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="editStreakForm" class="p-4 space-y-3">
+        <div>
+          <label for="editStreakNameInput" class="block text-xs font-semibold text-ios-gray mb-1.5">Goal Name</label>
+          <input id="editStreakNameInput" type="text" maxlength="60" required class="w-full h-12 px-4 rounded-2xl bg-white dark:bg-ios-darkCard border border-black/5 dark:border-white/10 focus:border-ios-blue focus:outline-none text-sm font-medium" />
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <label for="editStreakFreqSelect" class="text-xs font-medium text-ios-gray">Target</label>
+            <select id="editStreakFreqSelect" class="h-9 px-2.5 rounded-xl bg-white dark:bg-ios-darkCard text-xs font-semibold border border-black/5 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-ios-blue">
+              <option value="7">Daily</option>
+              <option value="6">6x / week</option>
+              <option value="5">5x / week</option>
+              <option value="4">4x / week</option>
+              <option value="3">3x / week</option>
+              <option value="2">2x / week</option>
+              <option value="1">1x / week</option>
+            </select>
+          </div>
+          <div id="editStreakColorPicker" class="flex items-center gap-2">
+            <button type="button" data-color="blue" aria-label="Blue" class="w-6 h-6 rounded-full bg-[#007aff] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+            <button type="button" data-color="green" aria-label="Green" class="w-6 h-6 rounded-full bg-[#34c759] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+            <button type="button" data-color="orange" aria-label="Orange" class="w-6 h-6 rounded-full bg-[#ff9500] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+            <button type="button" data-color="purple" aria-label="Purple" class="w-6 h-6 rounded-full bg-[#af52de] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+            <button type="button" data-color="pink" aria-label="Pink" class="w-6 h-6 rounded-full bg-[#ff2d55] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+            <button type="button" data-color="teal" aria-label="Teal" class="w-6 h-6 rounded-full bg-[#5ac8fa] ring-offset-2 dark:ring-offset-ios-darkBg transition"></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="cancelEditStreakBtn" type="button" class="h-12 rounded-2xl bg-white dark:bg-ios-darkCard text-sm font-semibold text-ios-gray border border-black/5 dark:border-white/10 active:scale-95 transition">
+            Cancel
+          </button>
+          <button type="submit" class="h-12 rounded-2xl bg-ios-blue text-white text-sm font-semibold shadow-sm active:scale-95 transition">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Custom Confirmation Modal (replaces native confirm()) -->
   <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-6">
     <div class="w-full max-w-xs bg-white dark:bg-ios-darkCard rounded-3xl shadow-2xl overflow-hidden text-center border border-black/10 dark:border-white/10">
@@ -593,11 +674,14 @@
       let selectedStreakColor = 'blue';
       let selectedStreakAutoType = 'manual'; // 'manual' | 'meals' | 'weight'
       let lastCelebratedGoalId = null;
+      let editingStreakId = null;
+      let editingStreakColor = 'blue';
+      let selectedWeightRange = 'all'; // '14' | '30' | '90' | 'all'
       let selectedDate = getTodayStr();
       let confirmCallback = null;
       let toastTimer = null;
       let gistSyncTimer = null;
-      let gistConfig = { token: '', gistId: '', autoSync: false, lastSyncedAt: null };
+      let gistConfig = { token: '', gistId: '', autoSync: false, autoPull: false, lastSyncedAt: null };
 
       // Utility: Format local Date to YYYY-MM-DD
       function toDateStr(d) {
@@ -678,6 +762,7 @@
               gistConfig.token = typeof parsed.token === 'string' ? parsed.token : '';
               gistConfig.gistId = typeof parsed.gistId === 'string' ? parsed.gistId : '';
               gistConfig.autoSync = Boolean(parsed.autoSync);
+              gistConfig.autoPull = Boolean(parsed.autoPull);
               gistConfig.lastSyncedAt = parsed.lastSyncedAt || null;
             }
           }
@@ -696,12 +781,18 @@
 
       function renderGistStatus() {
         const el = document.getElementById('gistStatusText');
+        const headerBtn = document.getElementById('headerSyncBtn');
+        const hasToken = Boolean(gistConfig.token && gistConfig.token.trim());
+        if (headerBtn) {
+          headerBtn.classList.toggle('hidden', !hasToken);
+          headerBtn.classList.toggle('flex', hasToken);
+        }
         if (!el) return;
         if (gistConfig.lastSyncedAt) {
           const d = new Date(gistConfig.lastSyncedAt);
           el.textContent = `Last synced: ${d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
         } else {
-          el.textContent = gistConfig.token ? 'Ready to sync' : 'Not synced yet';
+          el.textContent = hasToken ? 'Ready to sync' : 'Not synced yet';
         }
       }
 
@@ -764,11 +855,11 @@
         }
       }
 
-      async function pullFromGist() {
+      async function pullFromGist(silent = false) {
         const token = gistConfig.token.trim();
         const gistId = gistConfig.gistId.trim();
         if (!token || !gistId) {
-          showToast('Enter both GitHub token and Gist ID');
+          if (!silent) showToast('Enter both GitHub token and Gist ID');
           return;
         }
         try {
@@ -785,12 +876,25 @@
           const parsed = JSON.parse(file.content);
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid backup format');
 
+          if (silent) {
+            const remoteUpdated = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+            const localSynced = gistConfig.lastSyncedAt ? new Date(gistConfig.lastSyncedAt).getTime() : 0;
+            if (remoteUpdated > localSynced) {
+              applyImportedState(parsed);
+              gistConfig.lastSyncedAt = data.updated_at || new Date().toISOString();
+              saveGistConfig();
+              renderGistStatus();
+              showToast('Synced latest from Gist');
+            }
+            return;
+          }
+
           openConfirm(
             'Restore from Gist?',
             'This will replace your current device data with the backup from GitHub Gist.',
             () => {
               applyImportedState(parsed);
-              gistConfig.lastSyncedAt = new Date().toISOString();
+              gistConfig.lastSyncedAt = data.updated_at || new Date().toISOString();
               saveGistConfig();
               renderGistStatus();
               document.getElementById('targetInput').value = state.calorieTarget;
@@ -800,7 +904,7 @@
           );
         } catch (err) {
           console.error('Gist pull failed:', err);
-          showToast('Restore failed: check token or Gist ID');
+          if (!silent) showToast('Restore failed: check token or Gist ID');
         }
       }
 
@@ -931,7 +1035,21 @@
         // Render list
         const listEl = document.getElementById('calorieList');
         if (entries.length === 0) {
-          listEl.innerHTML = `<div class="p-8 text-center text-sm text-ios-gray">No calories logged for this day yet.</div>`;
+          const yestDate = shiftDate(selectedDate, -1);
+          const yestEntries = state.calories[yestDate] || [];
+          if (yestEntries.length > 0) {
+            const yestTotal = yestEntries.reduce((s, item) => s + Number(item.kcal || 0), 0);
+            listEl.innerHTML = `
+              <div class="p-6 text-center space-y-3">
+                <p class="text-sm text-ios-gray">No calories logged for this day yet.</p>
+                <button id="copyYesterdayBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-ios-blue/10 text-ios-blue text-xs font-semibold active:scale-95 transition">
+                  <span>Copy Yesterday (${yestEntries.length} ${yestEntries.length === 1 ? 'entry' : 'entries'} · ${formatNumber(yestTotal)} kcal)</span>
+                </button>
+              </div>
+            `;
+          } else {
+            listEl.innerHTML = `<div class="p-8 text-center text-sm text-ios-gray">No calories logged for this day yet.</div>`;
+          }
           return;
         }
 
@@ -993,13 +1111,18 @@
       function renderWeight() {
         const series = getWeightSeries();
         const latestEl = document.getElementById('statLatestWeight');
+        const latestSubEl = document.getElementById('statLatestWeightSub');
         const avgEl = document.getElementById('statAvgWeight');
         const changeEl = document.getElementById('statChangeWeight');
+        const changeSubEl = document.getElementById('statChangeWeightSub');
+        const goalWeight = Number(state.weightTarget) > 0 ? Number(state.weightTarget) : null;
 
         if (series.length === 0) {
           latestEl.textContent = '--';
+          latestSubEl.textContent = 'lbs';
           avgEl.textContent = '--';
           changeEl.textContent = '--';
+          changeSubEl.textContent = 'from first';
           changeEl.classList.remove('text-ios-green', 'text-ios-orange');
         } else {
           const latest = series[series.length - 1];
@@ -1007,12 +1130,34 @@
           const change = latest.weight - first.weight;
 
           latestEl.textContent = latest.weight.toFixed(1);
+          if (goalWeight) {
+            const diffGoal = latest.weight - goalWeight;
+            latestSubEl.textContent = Math.abs(diffGoal) < 0.05
+              ? 'At goal! 🎯'
+              : `${Math.abs(diffGoal).toFixed(1)} ${diffGoal > 0 ? 'above' : 'below'} goal`;
+          } else {
+            latestSubEl.textContent = 'lbs';
+          }
+
           avgEl.textContent = latest.avg7.toFixed(1);
           const sign = change > 0 ? '+' : '';
           changeEl.textContent = `${sign}${change.toFixed(1)}`;
           changeEl.classList.remove('text-ios-green', 'text-ios-orange');
           if (change < 0) changeEl.classList.add('text-ios-green');
           else if (change > 0) changeEl.classList.add('text-ios-orange');
+
+          // Weekly pace calculation over the span of logged entries (up to last 14 days)
+          const cutoff = shiftDate(latest.date, -14);
+          const recent = series.filter((p) => p.date >= cutoff);
+          const paceBase = recent.length >= 2 ? recent : series;
+          const spanDays = Math.round((parseDateStr(paceBase[paceBase.length - 1].date) - parseDateStr(paceBase[0].date)) / 86400000);
+          if (spanDays >= 3) {
+            const weeklyPace = ((paceBase[paceBase.length - 1].weight - paceBase[0].weight) / spanDays) * 7;
+            const paceSign = weeklyPace > 0 ? '+' : '';
+            changeSubEl.textContent = `${paceSign}${weeklyPace.toFixed(1)} lbs/wk`;
+          } else {
+            changeSubEl.textContent = 'from first';
+          }
         }
 
         // Pre-fill input if selectedDate has a weight
@@ -1059,8 +1204,14 @@
       }
 
       // Clean inline SVG line chart for daily weights + 7-day rolling average
-      function renderWeightChart(series) {
-        if (!series) series = getWeightSeries();
+      function renderWeightChart(fullSeries) {
+        if (!fullSeries) fullSeries = getWeightSeries();
+        let series = fullSeries;
+        if (selectedWeightRange !== 'all' && fullSeries.length > 0) {
+          const days = Number(selectedWeightRange);
+          const cutoff = shiftDate(fullSeries[fullSeries.length - 1].date, -(days - 1));
+          series = fullSeries.filter((p) => p.date >= cutoff);
+        }
         const legendEl = document.getElementById('weightGoalLegend');
         const legendValEl = document.getElementById('weightGoalLegendVal');
         const goalWeight = Number(state.weightTarget) > 0 ? Number(state.weightTarget) : null;
@@ -1204,12 +1355,60 @@
         });
       }
 
-      // Compute current streak (anchored at today/yesterday), best streak, and total completions
+      // Get Monday YYYY-MM-DD key for a date's week
+      function getWeekKey(dateStr) {
+        const d = parseDateStr(dateStr);
+        const day = d.getDay(); // 0=Sun..6=Sat
+        const diffToMon = (day + 6) % 7;
+        d.setDate(d.getDate() - diffToMon);
+        return toDateStr(d);
+      }
+
+      // Compute current streak (daily or flexible weekly), best streak, and total completions
       function getStreakStats(goal) {
         const completed = goal.completedDates && typeof goal.completedDates === 'object' ? goal.completedDates : {};
         const dates = Object.keys(completed).filter((d) => completed[d]).sort();
         const total = dates.length;
-        if (total === 0) return { current: 0, best: 0, total: 0 };
+        const weeklyTarget = Math.min(7, Math.max(1, Number(goal.weeklyTarget) || 7));
+
+        if (weeklyTarget < 7) {
+          const weekCounts = {};
+          dates.forEach((d) => {
+            const wk = getWeekKey(d);
+            weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+          });
+          const thisWeekKey = getWeekKey(getTodayStr());
+          const thisWeekCount = weekCounts[thisWeekKey] || 0;
+          const hitWeeks = Object.keys(weekCounts).filter((wk) => weekCounts[wk] >= weeklyTarget).sort();
+
+          let best = 0;
+          if (hitWeeks.length > 0) {
+            best = 1;
+            let run = 1;
+            for (let i = 1; i < hitWeeks.length; i++) {
+              if (shiftDate(hitWeeks[i - 1], 7) === hitWeeks[i]) {
+                run += 1;
+                if (run > best) best = run;
+              } else {
+                run = 1;
+              }
+            }
+          }
+
+          const lastWeekKey = shiftDate(thisWeekKey, -7);
+          let cursor = (weekCounts[thisWeekKey] || 0) >= weeklyTarget
+            ? thisWeekKey
+            : ((weekCounts[lastWeekKey] || 0) >= weeklyTarget ? lastWeekKey : null);
+          let current = 0;
+          while (cursor && (weekCounts[cursor] || 0) >= weeklyTarget) {
+            current += 1;
+            cursor = shiftDate(cursor, -7);
+          }
+
+          return { current, best, total, unit: 'wk', thisWeekCount, weeklyTarget };
+        }
+
+        if (total === 0) return { current: 0, best: 0, total: 0, unit: 'day', thisWeekCount: 0, weeklyTarget: 7 };
 
         // Best streak across all sorted dates
         let best = 1;
@@ -1233,7 +1432,7 @@
           cursor = shiftDate(cursor, -1);
         }
 
-        return { current, best, total };
+        return { current, best, total, unit: 'day', thisWeekCount: 0, weeklyTarget: 7 };
       }
 
       // Rendering: Streaks View
@@ -1295,13 +1494,18 @@
         listEl.innerHTML = enriched.map(({ goal, stats, isDone }) => {
           const palette = STREAK_COLORS[goal.color] || STREAK_COLORS.blue;
           const safeName = escapeHtml(goal.name);
-          const streakLabel = stats.current === 1 ? '1 day' : `${stats.current} days`;
+          const unitSing = stats.unit === 'wk' ? 'wk' : 'day';
+          const unitPlur = stats.unit === 'wk' ? 'wks' : 'days';
+          const streakLabel = stats.current === 1 ? `1 ${unitSing}` : `${stats.current} ${unitPlur}`;
           const isAuto = goal.autoType === 'meals' || goal.autoType === 'weight';
           const autoBadge = goal.autoType === 'meals'
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ios-bg dark:bg-white/10 text-ios-gray">Auto · Meals</span>'
             : (goal.autoType === 'weight'
               ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ios-bg dark:bg-white/10 text-ios-gray">Auto · Weight</span>'
               : '');
+          const weeklyBadge = stats.weeklyTarget < 7
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ios-bg dark:bg-white/10 text-ios-gray">This wk: ${stats.thisWeekCount}/${stats.weeklyTarget}</span>`
+            : '';
 
           let mealStatusRow = '';
           if (goal.autoType === 'meals') {
@@ -1352,17 +1556,23 @@
                       🔥 ${streakLabel}
                     </span>
                     ${autoBadge}
+                    ${weeklyBadge}
                     ${mealStatusRow}
                     <span class="text-[11px] font-medium text-ios-gray">Best: ${stats.best} · Total: ${stats.total}</span>
                   </div>
                   ${milestoneHint ? `<p class="text-[11px] font-medium ${palette.text} mt-1">${milestoneHint}</p>` : ''}
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" data-toggle-streak="${goal.id}" data-date="${selectedDate}" class="h-10 px-3.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition ${shouldPop ? 'animate-pop' : ''} ${isDone ? `${palette.bg} text-white shadow-sm` : 'bg-ios-bg dark:bg-white/10 text-gray-800 dark:text-gray-100'}">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-toggle-streak="${goal.id}" data-date="${selectedDate}" class="h-10 px-3 rounded-2xl text-xs font-bold flex items-center gap-1.5 active:scale-95 transition ${shouldPop ? 'animate-pop' : ''} ${isDone ? `${palette.bg} text-white shadow-sm` : 'bg-ios-bg dark:bg-white/10 text-gray-800 dark:text-gray-100'}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                     </svg>
                     <span>${isDone ? 'Done' : (isAuto ? 'Auto' : 'Check In')}</span>
+                  </button>
+                  <button type="button" data-edit-streak="${goal.id}" aria-label="Edit goal" class="w-9 h-9 rounded-full bg-ios-bg dark:bg-white/10 text-ios-gray flex items-center justify-center active:scale-90 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"></path>
+                    </svg>
                   </button>
                   <button type="button" data-del-streak="${goal.id}" aria-label="Delete goal" class="w-9 h-9 rounded-full bg-red-50 dark:bg-red-500/15 text-ios-red flex items-center justify-center active:scale-90 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1410,6 +1620,8 @@
         const allDone = state.streaks.length > 0 && state.streaks.every((g) => g.completedDates && g.completedDates[selectedDate]);
         if (allDone && state.streaks.length > 1) {
           showToast(`All ${state.streaks.length} goals crushed today! 🎉`);
+        } else if (stats.unit === 'wk') {
+          showToast(`🔥 ${stats.current}-week streak! (${stats.thisWeekCount}/${stats.weeklyTarget} this wk)`);
         } else if (stats.current === 1) {
           showToast('Day 1! Great start 🚀');
         } else if (stats.current === 3) {
@@ -1560,11 +1772,13 @@
         const input = document.getElementById('streakNameInput');
         const name = input.value.trim();
         if (!name) return;
+        const weeklyTarget = Number(document.getElementById('streakFreqSelect').value) || 7;
         state.streaks.unshift({
           id: `stk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name,
           color: selectedStreakColor,
           autoType: selectedStreakAutoType,
+          weeklyTarget,
           createdAt: getTodayStr(),
           completedDates: {}
         });
@@ -1607,6 +1821,27 @@
           return;
         }
 
+        const editBtn = e.target.closest('[data-edit-streak]');
+        if (editBtn) {
+          const id = editBtn.dataset.editStreak;
+          const goal = state.streaks.find((g) => g.id === id);
+          if (!goal) return;
+          editingStreakId = id;
+          editingStreakColor = goal.color || 'blue';
+          document.getElementById('editStreakNameInput').value = goal.name || '';
+          document.getElementById('editStreakFreqSelect').value = String(goal.weeklyTarget || 7);
+          document.querySelectorAll('#editStreakColorPicker [data-color]').forEach((el) => {
+            const c = el.dataset.color;
+            const palette = STREAK_COLORS[c] || STREAK_COLORS.blue;
+            el.classList.remove('ring-2', palette.ring);
+            if (c === editingStreakColor) el.classList.add('ring-2', palette.ring);
+          });
+          const modal = document.getElementById('editStreakModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          return;
+        }
+
         const delBtn = e.target.closest('[data-del-streak]');
         if (delBtn) {
           const id = delBtn.dataset.delStreak;
@@ -1623,6 +1858,47 @@
             }
           );
         }
+      });
+
+      function closeEditStreakModal() {
+        const modal = document.getElementById('editStreakModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        editingStreakId = null;
+      }
+
+      document.getElementById('editStreakColorPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-color]');
+        if (!btn) return;
+        editingStreakColor = btn.dataset.color;
+        document.querySelectorAll('#editStreakColorPicker [data-color]').forEach((el) => {
+          const c = el.dataset.color;
+          const palette = STREAK_COLORS[c] || STREAK_COLORS.blue;
+          el.classList.remove('ring-2', palette.ring);
+          if (c === editingStreakColor) el.classList.add('ring-2', palette.ring);
+        });
+      });
+
+      document.getElementById('closeEditStreakBtn').addEventListener('click', closeEditStreakModal);
+      document.getElementById('cancelEditStreakBtn').addEventListener('click', closeEditStreakModal);
+      document.getElementById('editStreakModal').addEventListener('click', (e) => {
+        if (e.target.id === 'editStreakModal') closeEditStreakModal();
+      });
+
+      document.getElementById('editStreakForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!editingStreakId) return;
+        const goal = state.streaks.find((g) => g.id === editingStreakId);
+        if (!goal) return;
+        const newName = document.getElementById('editStreakNameInput').value.trim();
+        if (!newName) return;
+        goal.name = newName;
+        goal.color = editingStreakColor;
+        goal.weeklyTarget = Number(document.getElementById('editStreakFreqSelect').value) || 7;
+        saveState();
+        renderStreaks();
+        closeEditStreakModal();
+        showToast('Goal updated');
       });
 
       document.getElementById('prevDayBtn').addEventListener('click', () => {
@@ -1665,6 +1941,27 @@
       });
 
       document.getElementById('calorieList').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('#copyYesterdayBtn');
+        if (copyBtn) {
+          const yestEntries = state.calories[shiftDate(selectedDate, -1)] || [];
+          if (yestEntries.length === 0) return;
+          if (!state.calories[selectedDate]) state.calories[selectedDate] = [];
+          yestEntries.forEach((item) => {
+            state.calories[selectedDate].push({
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              name: item.name || 'Quick Add',
+              category: item.category || '',
+              kcal: Number(item.kcal),
+              time: item.time || ''
+            });
+          });
+          syncAutoStreaks();
+          saveState();
+          renderCalories();
+          renderStreaks();
+          showToast(`Copied ${yestEntries.length} ${yestEntries.length === 1 ? 'entry' : 'entries'} from yesterday`);
+          return;
+        }
         const delBtn = e.target.closest('[data-del-cal]');
         if (delBtn) {
           deleteCalorieEntry(delBtn.dataset.delCal);
@@ -1712,6 +2009,22 @@
         showToast('Entry updated');
       });
 
+      document.getElementById('weightRangePicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-range]');
+        if (!btn) return;
+        selectedWeightRange = btn.dataset.range;
+        document.querySelectorAll('#weightRangePicker [data-range]').forEach((el) => {
+          const active = el.dataset.range === selectedWeightRange;
+          el.classList.toggle('bg-white', active);
+          el.classList.toggle('dark:bg-ios-darkCard', active);
+          el.classList.toggle('text-gray-900', active);
+          el.classList.toggle('dark:text-white', active);
+          el.classList.toggle('shadow-sm', active);
+          el.classList.toggle('text-ios-gray', !active);
+        });
+        renderWeightChart();
+      });
+
       document.getElementById('weightForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('weightInput');
@@ -1750,6 +2063,7 @@
         document.getElementById('gistTokenInput').value = gistConfig.token;
         document.getElementById('gistIdInput').value = gistConfig.gistId;
         document.getElementById('gistAutoSyncToggle').checked = gistConfig.autoSync;
+        document.getElementById('gistAutoPullToggle').checked = gistConfig.autoPull;
         renderGistStatus();
         settingsModal.classList.remove('hidden');
         settingsModal.classList.add('flex');
@@ -1801,6 +2115,7 @@
         gistConfig.token = document.getElementById('gistTokenInput').value.trim();
         gistConfig.gistId = document.getElementById('gistIdInput').value.trim();
         gistConfig.autoSync = document.getElementById('gistAutoSyncToggle').checked;
+        gistConfig.autoPull = document.getElementById('gistAutoPullToggle').checked;
         saveGistConfig();
         renderGistStatus();
       }
@@ -1812,6 +2127,16 @@
         if (gistConfig.autoSync && gistConfig.token) {
           pushToGist(true);
         }
+      });
+      document.getElementById('gistAutoPullToggle').addEventListener('change', () => {
+        syncGistInputsToConfig();
+        if (gistConfig.autoPull && gistConfig.token && gistConfig.gistId) {
+          pullFromGist(true);
+        }
+      });
+      document.getElementById('headerSyncBtn').addEventListener('click', () => {
+        if (!gistConfig.token) return;
+        pushToGist(false);
       });
       document.getElementById('gistPushBtn').addEventListener('click', () => {
         syncGistInputsToConfig();
@@ -1897,6 +2222,9 @@
       loadGistConfig();
       loadState();
       renderAll();
+      if (gistConfig.autoPull && gistConfig.token && gistConfig.gistId) {
+        pullFromGist(true);
+      }
 
       // Register Service Worker for instant cached loads & offline support
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
